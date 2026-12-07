@@ -10,6 +10,7 @@ export const fr = {
   nav: {
     links: [
       { label: "Services", href: "/#services" },
+      { label: "Cartes digitales", href: "/cartes-digitales.html" },
       { label: "Méthode", href: "/#methode" },
       { label: "Réalisations", href: "/#realisations" },
       { label: "Partenaires", href: "/#partenaires" },
