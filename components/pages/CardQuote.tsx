@@ -3,13 +3,18 @@
 import Script from "next/script";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { route, type Locale } from "@/content/i18n";
-import { cardMaterials, cardModels, cardOptions, isChoice, managementSolutions, quoteAction } from "@/lib/card-quote";
+import { cardMaterials, cardModels, cardOptions, isChoice, managementSolutions, quoteAction, quoteEmail } from "@/lib/card-quote";
 import { cardQuoteContent } from "./card-quote-content";
 import s from "./DigitalCardsRoute.module.css";
 
 const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 type Model = (typeof cardModels)[number];
-type Status = "idle" | "sending" | "sent" | "invalid" | "captcha" | "unavailable";
+type Solution = (typeof managementSolutions)[number];
+type Status = "idle" | "sending" | "sent" | "selection" | "invalid" | "captcha" | "unavailable";
+
+function RequiredMark() {
+  return <span className={s.requiredMark} aria-hidden="true"> *</span>;
+}
 type Turnstile = {
   render: (container: HTMLElement, options: {
     sitekey: string;
@@ -58,32 +63,71 @@ function verifyVisitor(turnstile: Turnstile, container: HTMLElement, key: string
 
 export function CardQuote({ locale }: { locale: Locale }) {
   const copy = cardQuoteContent[locale];
-  const [model, setModel] = useState<Model>("undecided");
+  const [models, setModels] = useState<Model[]>([]);
+  const [solution, setSolution] = useState<Solution | "">("");
   const [material, setMaterial] = useState("");
-  const [management, setManagement] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [scriptFailed, setScriptFailed] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [copyStatus, setCopyStatus] = useState("");
+  const modelGroup = useRef<HTMLFieldSetElement>(null);
   const container = useRef<HTMLDivElement>(null);
   const inFlight = useRef(false);
   const requestId = useRef<string | null>(null);
 
   useEffect(() => {
     const chosen = new URLSearchParams(window.location.search).get("carte");
-    if (isChoice(cardModels, chosen)) setModel(chosen);
-    else if (window.location.hash === "#materiaux") setModel("vip");
+    if (isChoice(cardModels, chosen)) setModels([chosen]);
+    else if (window.location.hash === "#materiaux") setModels(["vip"]);
   }, []);
+
+  const hasCards = models.length > 0;
+  const hasVip = models.includes("vip");
+  const manualOnly = !sitekey || scriptFailed;
+
+  function prepareEmail(values: FormData) {
+    const field = (key: string) => String(values.get(key) ?? "").trim();
+    const selectedOptions = cardOptions.filter((option) => values.getAll("options").includes(option));
+    const selectedMaterial = hasVip && isChoice(cardMaterials, material) ? material : null;
+    setDraft([
+      `${copy.name} — ${field("name")}`,
+      field("company") && `${copy.company} — ${field("company")}`,
+      `${copy.email} — ${field("email")}`,
+      field("phone") && `${copy.phone} — ${field("phone")}`,
+      hasCards && `${copy.model} — ${cardModels.filter((model) => models.includes(model)).map((model) => copy.models[model]).join(", ")}`,
+      hasCards && `${copy.quantity} — ${field("quantity")}`,
+      selectedMaterial && `${copy.material} — ${selectedMaterial === "other" ? field("customMaterial") : copy.materials[selectedMaterial]}`,
+      solution && `${copy.solution} — ${copy.solutions[solution]}`,
+      selectedOptions.map((option) => copy.options[option]).join(", "),
+      field("details"),
+    ].filter(Boolean).join("\n"));
+    setCopyStatus("");
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current || !sitekey || !container.current) return;
+    if (inFlight.current) return;
+
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    if (!hasCards && !solution) {
+      setStatus("selection");
+      modelGroup.current?.querySelector("input")?.focus();
+      return;
+    }
+
+    if (manualOnly || (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "email") {
+      setStatus("idle");
+      prepareEmail(values);
+      return;
+    }
+
     const turnstile = (window as Window & { turnstile?: Turnstile }).turnstile;
-    if (!turnstile) {
+    if (!sitekey || !container.current || !turnstile) {
       setStatus("captcha");
       return;
     }
 
-    const form = event.currentTarget;
-    const values = new FormData(form);
     inFlight.current = true;
     setStatus("sending");
 
@@ -100,6 +144,7 @@ export function CardQuote({ locale }: { locale: Locale }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...Object.fromEntries(values),
+          models,
           options: values.getAll("options"),
           locale,
           token,
@@ -110,22 +155,28 @@ export function CardQuote({ locale }: { locale: Locale }) {
       const result = await response.json();
       if (response.ok && result.ok === true) {
         form.reset();
-        setModel("undecided");
+        setModels([]);
+        setSolution("");
         setMaterial("");
-        setManagement(false);
+        setDraft("");
         requestId.current = null;
         setStatus("sent");
       } else {
         setStatus(result.error === "invalid" || result.error === "captcha" ? result.error : "unavailable");
+        if (result.error !== "invalid" && result.error !== "captcha") prepareEmail(values);
       }
     } catch {
       setStatus("unavailable");
+      prepareEmail(values);
     } finally {
       inFlight.current = false;
     }
   }
 
-  const unavailable = !sitekey || scriptFailed;
+  const mailSubject = `mailto:${quoteEmail}?subject=${encodeURIComponent(copy.draftSubject)}`;
+  const emailBody = new TextDecoder().decode(new TextEncoder().encode(draft));
+  const mailWithDraft = `${mailSubject}&body=${encodeURIComponent(emailBody)}`;
+  const mailLink = mailWithDraft.length <= 7500 ? mailWithDraft : mailSubject;
   return (
     <section className={s.quote} id="devis" aria-labelledby="quote-title">
       <div className={s.quoteIntro} id="materiaux">
@@ -139,27 +190,49 @@ export function CardQuote({ locale }: { locale: Locale }) {
           onError={() => setScriptFailed(true)}
         />
       )}
-      <form className={s.form} method="post" action="/api/card-quotes" onSubmit={submit}>
-        <noscript><p>{copy.noscript}</p></noscript>
+      <form className={s.form} method="post" action="/api/card-quotes" onSubmit={submit} onChange={() => {
+        if (draft) setDraft("");
+        if (status === "sent" || status === "selection") setStatus("idle");
+      }}>
+        <noscript><p>{copy.noscript} <a href={mailSubject}>{quoteEmail}</a></p></noscript>
         <p className={s.required}>{copy.required}</p>
         <fieldset className={s.fields} disabled={status === "sending"} aria-label={copy.title}>
-          <label>{copy.name}<input name="name" autoComplete="name" maxLength={120} required /></label>
+          <label><span>{copy.name}<RequiredMark /></span><input name="name" autoComplete="name" maxLength={120} required /></label>
           <label>{copy.company}<input name="company" autoComplete="organization" maxLength={160} /></label>
-          <label>{copy.email}<input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
+          <label><span>{copy.email}<RequiredMark /></span><input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
           <label>{copy.phone}<input name="phone" type="tel" autoComplete="tel" maxLength={40} /></label>
-          <label>
-            {copy.model}
-            <select name="model" value={model} onChange={(event) => {
-              const value = event.target.value;
-              if (isChoice(cardModels, value)) setModel(value);
+          <fieldset className={s.options} ref={modelGroup} aria-describedby={status === "selection" ? "quote-selection-error" : undefined}>
+            <legend>{copy.model}{!solution && <RequiredMark />}</legend>
+            {cardModels.map((model) => (
+              <label key={model}>
+                <input
+                  type="checkbox"
+                  name="models"
+                  value={model}
+                  checked={models.includes(model)}
+                  onChange={(event) => {
+                    const checked = event.target.checked;
+                    setModels((current) => checked ? [...current, model] : current.filter((choice) => choice !== model));
+                  }}
+                />
+                {copy.models[model]}
+              </label>
+            ))}
+          </fieldset>
+          <label className={s.detailsField} id="plateforme">
+            {copy.solution}
+            <select name="managementSolution" value={solution} onChange={(event) => {
+              const choice = event.target.value;
+              setSolution(isChoice(managementSolutions, choice) ? choice : "");
             }}>
-              {cardModels.map((choice) => <option key={choice} value={choice}>{copy.models[choice]}</option>)}
+              <option value="">{copy.solutionDefault}</option>
+              {managementSolutions.map((choice) => <option key={choice} value={choice}>{copy.solutions[choice]}</option>)}
             </select>
           </label>
-          {model !== "management-only" && (
-            <label>{copy.quantity}<input name="quantity" type="number" min={1} max={99999} step={1} required /></label>
+          {hasCards && (
+            <label><span>{copy.quantity}<RequiredMark /></span><input name="quantity" type="number" min={1} max={99999} step={1} required /></label>
           )}
-          {model === "vip" && (
+          {hasVip && (
             <label>
               {copy.material}
               <select name="material" value={material} onChange={(event) => setMaterial(event.target.value)}>
@@ -168,47 +241,53 @@ export function CardQuote({ locale }: { locale: Locale }) {
               </select>
             </label>
           )}
-          {model === "vip" && material === "other" && (
-            <label>{copy.customMaterial}<input name="customMaterial" maxLength={120} required /></label>
+          {hasVip && material === "other" && (
+            <label><span>{copy.customMaterial}<RequiredMark /></span><input name="customMaterial" maxLength={120} required /></label>
           )}
-          <fieldset className={s.options}>
-            <legend>{copy.optionsLabel}</legend>
-            {cardOptions.filter((option) => model !== "management-only" || option === "maintenance").map((option) => (
-              <label key={option}>
-                <input
-                  type="checkbox"
-                  name="options"
-                  value={option}
-                  checked={option === "management" ? management : undefined}
-                  onChange={option === "management" ? (event) => setManagement(event.target.checked) : undefined}
-                />
-                {copy.options[option]}
-              </label>
-            ))}
-          </fieldset>
-          {(model === "management-only" || management) && (
-            <label className={s.detailsField}>
-              {copy.solution}
-              <select name="managementSolution">
-                <option value="">{copy.solutionDefault}</option>
-                {managementSolutions.map((choice) => <option key={choice} value={choice}>{copy.solutions[choice]}</option>)}
-              </select>
-            </label>
+          {(hasCards || solution) && (
+            <fieldset className={s.options}>
+              <legend>{copy.optionsLabel}</legend>
+              {cardOptions.filter((option) => option === "maintenance" ? Boolean(solution) : hasCards).map((option) => (
+                <label key={option}><input type="checkbox" name="options" value={option} />{copy.options[option]}</label>
+              ))}
+            </fieldset>
           )}
           <label className={s.detailsField}>{copy.details}<textarea name="details" rows={4} maxLength={2000} /></label>
         </fieldset>
         <div ref={container} />
         <div className={s.formActions}>
-          <button className={s.submit} type="submit" disabled={unavailable || status === "sending"}>
-            {status === "sending" ? copy.sending : copy.send}
+          <button className={s.submit} type="submit" disabled={status === "sending"}>
+            {status === "sending" ? copy.sending : manualOnly ? copy.prepare : copy.send}
           </button>
+          {status === "captcha" && !manualOnly && (
+            <button className={s.secondaryAction} type="submit" value="email">{copy.prepare}</button>
+          )}
           <a href={route("privacy", locale)}>{copy.privacy}</a>
         </div>
         <div className={s.formStatus} role="status">
-          {unavailable || status === "unavailable" ? (
-            <p>{copy.unavailable} <a href={route("contact", locale)}>{copy.fallback}</a></p>
-          ) : status !== "idle" && status !== "sending" ? <p>{copy[status]}</p> : null}
+          {manualOnly && <p>{copy.manual}</p>}
+          {status === "selection" ? <p id="quote-selection-error">{copy.selection}</p>
+            : status !== "idle" && status !== "sending" && <p>{copy[status]}</p>}
+          {draft && <p>{copy.draftTitle}</p>}
         </div>
+        {draft && (
+          <div className={s.draft}>
+            <p>{copy.draftHint} <a href={mailSubject}>{quoteEmail}</a>.</p>
+            <textarea aria-label={copy.draftTitle} readOnly rows={6} value={draft} />
+            <div className={s.formActions}>
+              <a href={mailLink}>{copy.openMail}</a>
+              <button type="button" className={s.secondaryAction} onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(draft);
+                  setCopyStatus(copy.copied);
+                } catch {
+                  setCopyStatus(copy.copyError);
+                }
+              }}>{copy.copyDraft}</button>
+            </div>
+            <p role="status">{copyStatus}</p>
+          </div>
+        )}
       </form>
     </section>
   );

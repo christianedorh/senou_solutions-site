@@ -85,7 +85,7 @@ export function DigitalCardsRoute({ locale }: { locale: Locale }) {
           <div className={s.managementIntro}>
             <h2 className="h2" id="management-title">{copy.management.title}</h2>
             <p>{copy.management.intro}</p>
-            <Button href="?carte=management-only#devis" variant="navy">{copy.management.action} →</Button>
+            <Button href="#plateforme" variant="navy">{copy.management.action} →</Button>
           </div>
           <div className={s.managementOptions}>
             {copy.management.options.map(([title, description]) => (

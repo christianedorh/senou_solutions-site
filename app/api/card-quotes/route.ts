@@ -3,10 +3,10 @@ import { NextResponse } from "next/server";
 import { cardMaterials, cardModels, cardOptions, isChoice, managementSolutions, quoteAction, quoteEmail } from "@/lib/card-quote";
 
 const maxBodyBytes = 20_000;
-const models = { basic: "Basique", premium: "Premium", vip: "VIP", undecided: "À conseiller", "management-only": "Application de gestion seule" };
+const models = { basic: "Basique", premium: "Premium", vip: "VIP" };
 const materials = { aluminium: "Aluminium", titanium: "Titane", wood: "Bois", other: "Autre" };
-const solutions = { senou: "Solution SENOU adaptable", custom: "Application sur mesure" };
-const options = { branding: "Logo et charte graphique", profiles: "Profils individuels", qr: "QR code personnalisé", management: "Application de gestion", maintenance: "Maintenance sur demande" };
+const solutions = { senou: "Plateforme propriétaire SENOU", custom: "Plateforme sur mesure" };
+const options = { branding: "Logo et charte graphique", profiles: "Profils individuels", qr: "QR code personnalisé", maintenance: "Maintenance sur demande" };
 
 function failure(error: string, status: number) {
   return NextResponse.json({ error }, { status });
@@ -53,27 +53,37 @@ export async function POST(request: Request) {
   const email = field("email");
   const phone = field("phone");
   const quantity = field("quantity");
-  const model = field("model");
+  // Older page versions sent one model and a management option.
+  const legacyModel = data.models === undefined ? field("model") : "";
+  const selectedModels: unknown[] | null = Array.isArray(data.models) ? data.models
+    : data.models === undefined ? (isChoice(cardModels, legacyModel) ? [legacyModel] : []) : null;
   const material = field("material");
   const customMaterial = field("customMaterial");
   const details = field("details");
   const preferredSolution = field("managementSolution");
   const token = field("token");
   const requestId = field("requestId");
-  const selectedOptions: unknown[] | null = Array.isArray(data.options) ? data.options : null;
+  const rawOptions: unknown[] | null = Array.isArray(data.options) ? data.options : null;
+  const legacyManagement = legacyModel === "management-only" || Boolean(legacyModel && rawOptions?.includes("management"));
+  const selectedOptions = legacyManagement ? rawOptions?.filter((option) => option !== "management") : rawOptions;
+  const needsAdvice = legacyModel === "undecided";
+  const solution = isChoice(managementSolutions, preferredSolution) ? preferredSolution : null;
 
   if (!name || name.length > 120 || company.length > 160 || email.length > 254
     || !/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/.test(email)
-    || phone.length > 40 || (model !== "management-only" && !/^[1-9]\d{0,4}$/.test(quantity)) || details.length > 2000
-    || !isChoice(cardModels, model) || !selectedOptions || selectedOptions.length > cardOptions.length
+    || phone.length > 40 || details.length > 2000
+    || !selectedModels || selectedModels.length > cardModels.length
+    || !selectedModels.every((model) => isChoice(cardModels, model))
+    || (!selectedModels.length && !solution && !legacyManagement && !needsAdvice)
+    || ((selectedModels.length || needsAdvice) && !/^[1-9]\d{0,4}$/.test(quantity))
+    || (preferredSolution && !solution)
+    || !selectedOptions || selectedOptions.length > cardOptions.length
     || !selectedOptions.every((option) => isChoice(cardOptions, option))
     || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)) {
     return failure("invalid", 400);
   }
 
-  const wantsManagement = model === "management-only" || selectedOptions.includes("management");
-  const solution = wantsManagement && isChoice(managementSolutions, preferredSolution) ? preferredSolution : null;
-  const vipMaterial = model === "vip" && isChoice(cardMaterials, material) ? material : null;
+  const vipMaterial = selectedModels.includes("vip") && isChoice(cardMaterials, material) ? material : null;
   if (vipMaterial === "other" && (!customMaterial || customMaterial.length > 120)) {
     return failure("invalid", 400);
   }
@@ -92,11 +102,12 @@ export async function POST(request: Request) {
     `Entreprise : ${company || "—"}`,
     `E-mail : ${email}`,
     `Téléphone : ${phone || "—"}`,
-    `Modèle : ${models[model]}`,
-    model !== "management-only" && `Quantité : ${quantity}`,
+    selectedModels.length > 0 && `Modèles : ${cardModels.filter((model) => selectedModels.includes(model)).map((model) => models[model]).join(", ")}`,
+    needsAdvice && "Modèles : À conseiller",
+    (selectedModels.length > 0 || needsAdvice) && `Quantité totale : ${quantity}`,
     vipMaterial && `Matière : ${vipMaterial === "other" ? customMaterial : materials[vipMaterial]}`,
     `Options : ${cardOptions.filter((option) => selectedOptions.includes(option)).map((option) => options[option]).join(", ") || "—"}`,
-    wantsManagement && `Solution de gestion : ${solution ? solutions[solution] : "À définir"}`,
+    (solution || legacyManagement) && `Plateforme de gestion : ${solution ? solutions[solution] : "À définir"}`,
     details && `Projet :\n${details}`,
   ].filter(Boolean).join("\n");
   const idempotency = createHash("sha256").update(requestId).update(text).digest("hex");

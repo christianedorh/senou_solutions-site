@@ -266,6 +266,14 @@
   min-width: 0;
 }
 
+.requiredMark {
+  color: #b32341;
+}
+
+:global([data-theme="dark"]) .requiredMark {
+  color: #ff9bb1;
+}
+
 .required {
   margin-bottom: 14px;
   color: var(--ink-2);
@@ -295,7 +303,8 @@
 
 .fields input:not([type="checkbox"]),
 .fields select,
-.fields textarea {
+.fields textarea,
+.draft textarea {
   width: 100%;
   min-height: 44px;
   padding: 9px 12px;
@@ -307,13 +316,15 @@
   font-weight: 400;
 }
 
-.fields textarea {
+.fields textarea,
+.draft textarea {
   resize: vertical;
 }
 
 .options,
 .detailsField {
   grid-column: 1 / -1;
+  scroll-margin-top: calc(100px + env(safe-area-inset-top, 0px));
 }
 
 .options {
@@ -356,6 +367,26 @@
   background: #1759b8;
   color: #fff;
   font-weight: 650;
+}
+
+.secondaryAction {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.draft {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.draft .formActions {
+  margin-top: 0;
+}
+
+.draft p a {
+  overflow-wrap: anywhere;
 }
 
 .submit:disabled {

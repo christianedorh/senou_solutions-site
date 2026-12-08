@@ -5,7 +5,7 @@ const payload = {
   name: "Ada",
   company: "Entreprise test",
   email: "ada@example.com",
-  model: "vip",
+  models: ["basic", "vip"],
   material: "other",
   customMaterial: "Bambou",
   quantity: "30",
@@ -44,6 +44,8 @@ describe("card quote delivery", () => {
   it("rejects invalid fields and missing tokens before calling providers", async () => {
     expect((await send({ quantity: "1.5" })).status).toBe(400);
     expect((await send({ options: ["unknown"] })).status).toBe(400);
+    expect((await send({ models: ["unknown"] })).status).toBe(400);
+    expect((await send({ models: [], managementSolution: "" })).status).toBe(400);
     expect((await send({ customMaterial: "" })).status).toBe(400);
     expect((await send({ token: "" })).status).toBe(403);
     expect(upstream).not.toHaveBeenCalled();
@@ -69,10 +71,10 @@ describe("card quote delivery", () => {
     upstream
       .mockResolvedValueOnce(Response.json({ success: true, action: "card_quote", hostname: "example.com" }))
       .mockResolvedValueOnce(Response.json({ id: "test-message" }));
-    const response = await send({ model: "management-only", quantity: "", options: ["maintenance"], managementSolution: "custom" });
+    const response = await send({ models: [], quantity: "", options: ["maintenance"], managementSolution: "custom" });
     expect(response.status).toBe(200);
     const { text } = JSON.parse(String(upstream.mock.calls[1][1]?.body));
-    expect(text).toContain("Application sur mesure");
+    expect(text).toContain("Plateforme sur mesure");
     expect(text).toContain("Maintenance sur demande");
     expect(text).not.toContain("Quantité");
   });
@@ -82,7 +84,7 @@ describe("card quote delivery", () => {
       upstream
         .mockResolvedValueOnce(Response.json({ success: true, action: "card_quote", hostname: "example.com" }))
         .mockResolvedValueOnce(Response.json({ id: "test-message" }));
-      expect(await (await send({ token })).json()).toEqual({ ok: true });
+      expect(await (await send({ token, managementSolution: "senou" })).json()).toEqual({ ok: true });
     }
 
     const [url, request] = upstream.mock.calls[1];
@@ -91,8 +93,9 @@ describe("card quote delivery", () => {
       to: ["contact@senousolutions.com"],
       reply_to: "ada@example.com",
       subject: expect.stringContaining("(EN)"),
-      text: expect.stringContaining("Matière : Bambou"),
+      text: expect.stringContaining("Modèles : Basique, VIP\nQuantité totale : 30\nMatière : Bambou"),
     });
+    expect(JSON.parse(String(request?.body)).text).toContain("Plateforme de gestion : Plateforme propriétaire SENOU");
     expect(new Headers(request?.headers).get("Idempotency-Key"))
       .toBe(new Headers(upstream.mock.calls[3][1]?.headers).get("Idempotency-Key"));
   });

@@ -52,7 +52,7 @@ Le formulaire utilise la route serveur `POST /api/card-quotes` et requiert un h�
 2. Dans [Resend](https://resend.com/docs/dashboard/domains/introduction), vérifiez le domaine de l’expéditeur et créez une clé d’envoi pour ce domaine. Les devis sont envoyés à `contact@senousolutions.com`.
 3. Dans Vercel → Settings → Environment Variables, configurez les variables de [`.env.example`](.env.example) dans l’environnement voulu puis redéployez. Séparez les hôtes autorisés par des virgules dans `TURNSTILE_ALLOWED_HOSTNAMES`. Pour un essai local, renseignez `.env.local` et autorisez `localhost` dans un widget dédié.
 
-Le formulaire affiche une indisponibilité lorsque la clé publique manque. Le serveur refuse l’envoi sans configuration complète et ne transmet aucun message tant que Cloudflare n’a pas validé le jeton, l’action et le nom d’hôte.
+Si l’envoi automatique est indisponible, le formulaire propose de préparer un e-mail avec les informations saisies. Le visiteur l’envoie depuis sa messagerie. Le serveur refuse l’envoi sans configuration complète et ne transmet aucun message tant que Cloudflare n’a pas validé le jeton, l’action et le nom d’hôte.
 
 ## Où modifier quoi
 
