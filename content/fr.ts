@@ -137,7 +137,7 @@ export const fr = {
   footer: {
     tagline: "Le digital sur mesure, simple et utile, avec vous où que vous soyez.",
     columns: [
-      { title: "Entreprise", links: [{ label: "Services", href: "/#services" }, { label: "Méthode", href: "/#methode" }, { label: "Réalisations", href: "/#realisations" }, { label: "Partenaires", href: "/#partenaires" }, { label: "FAQ", href: "/faq" }] },
+      { title: "Entreprise", links: [{ label: "Services", href: "/#services" }, { label: "Cartes digitales", href: "/cartes-digitales" }, { label: "Méthode", href: "/#methode" }, { label: "Réalisations", href: "/#realisations" }, { label: "Partenaires", href: "/#partenaires" }, { label: "FAQ", href: "/faq" }] },
       { title: "Légal", links: [{ label: "Conditions générales", href: "/conditions-generales" }, { label: "Politique de confidentialité", href: "/politique-de-confidentialite" }] },
       { title: "Contact", links: [{ label: "Nous contacter", href: "/contact" }, { label: "Support", href: "/support" }] },
     ],

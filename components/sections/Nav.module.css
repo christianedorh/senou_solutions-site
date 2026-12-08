@@ -22,7 +22,7 @@
 }
 .compact {
   padding: 6px 6px 6px 20px;
-  width: min(100% - 2 * var(--gutter), 960px);
+  width: min(100% - 2 * var(--gutter), 1080px);
 }
 .logo {
   position: relative;
@@ -72,12 +72,16 @@
 }
 .links {
   display: none;
-  gap: 28px;
+  gap: clamp(16px, 2vw, 28px);
 }
 .link {
   font-weight: 500;
   position: relative;
   padding: 4px 0;
+  white-space: nowrap;
+}
+.link[aria-current="page"]::after {
+  transform: scaleX(1);
 }
 .link::after {
   content: "";
@@ -180,7 +184,7 @@
 .menuLang .langOff {
   color: rgba(245, 248, 252, 0.7);
 }
-@media (min-width: 1024px) {
+@media (min-width: 1152px) {
   .links,
   .lang {
     display: inline-flex;

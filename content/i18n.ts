@@ -32,6 +32,7 @@ export const getPages = (locale: Locale) => PAGES[locale];
 /** Pages intérieures : chemin FR ↔ chemin EN. */
 export const ROUTES = {
   home: { fr: "/", en: "/en" },
+  digitalCards: { fr: "/cartes-digitales", en: "/en/digital-cards" },
   faq: { fr: "/faq", en: "/en/faq" },
   contact: { fr: "/contact", en: "/en/contact" },
   support: { fr: "/support", en: "/en/support" },

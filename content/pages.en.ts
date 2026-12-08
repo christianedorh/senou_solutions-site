@@ -63,6 +63,7 @@ export const pagesEn = {
     faqEyebrow: "FAQ",
   },
   meta: {
+    digitalCards: { title: "Digital business cards | SENOU Solutions", description: "Explore our Basic, Premium and custom VIP NFC business cards." },
     faq: { title: "FAQ — SENOU Solutions", description: "Answers to your questions about our services, our method, payment integration and project follow-up." },
     contact: { title: "Contact us — SENOU Solutions", description: "Tell us about your web, mobile or payment project. SENOU Solutions, Lomé, Togo." },
     support: { title: "Support — SENOU Solutions", description: "An issue with a platform, an app or a payment flow we delivered? Here is how to reach us." },
@@ -262,6 +263,7 @@ export const pagesEn = {
         paragraphs: ["The Site has no client area. We only receive the data you choose to send us:"],
         bullets: [
           "through the contact form, which prepares an email in your email app: name, company, email address, subject and message;",
+          "through the Digital Cards quote form, you provide your contact details, card model, quantity and customisation choices.",
           "by email, phone or WhatsApp: your contact details and the content of our exchanges;",
           "technical connection data (IP address, browser, pages viewed), logged by our hosting provider to run and secure the Site.",
         ],

@@ -1,6 +1,6 @@
 # SENOU Solutions — site web
 
-Site vitrine bilingue de SENOU Solutions (senousolutions.com) : accueil one-page, pages FAQ, Support, Nous contacter, Conditions générales et Politique de confidentialité. Français à la racine (`/`), anglais sous `/en`.
+Site vitrine bilingue de SENOU Solutions (senousolutions.com) : accueil one-page, pages Cartes digitales, FAQ, Support, Nous contacter, Conditions générales et Politique de confidentialité. Français à la racine (`/`), anglais sous `/en`.
 
 ## Technologies
 
@@ -44,6 +44,16 @@ Les dossiers de travail (`senou-pack/`, `CLAUDE.md`, `PREMIER-PROMPT.md`) ne son
 
 **Domaine :** dans Vercel, Settings → Domains, ajouter `senousolutions.com` et `www.senousolutions.com`, puis reporter chez le registraire les enregistrements DNS indiqués par Vercel.
 
+### Activer les devis Cartes digitales
+
+Le formulaire utilise la route serveur `POST /api/card-quotes` et requiert un hébergement Next.js avec Node.js. Les anciennes URL `/cartes-digitales.html` redirigent vers `/cartes-digitales`.
+
+1. Dans [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/), créez un widget en mode **Invisible**. Autorisez les noms d’hôte qui serviront le formulaire. Pour les préversions, utilisez un widget distinct et une adresse de préversion stable.
+2. Dans [Resend](https://resend.com/docs/dashboard/domains/introduction), vérifiez le domaine de l’expéditeur et créez une clé d’envoi pour ce domaine. Les devis sont envoyés à `contact@senousolutions.com`.
+3. Dans Vercel → Settings → Environment Variables, configurez les variables de [`.env.example`](.env.example) dans l’environnement voulu puis redéployez. Séparez les hôtes autorisés par des virgules dans `TURNSTILE_ALLOWED_HOSTNAMES`. Pour un essai local, renseignez `.env.local` et autorisez `localhost` dans un widget dédié.
+
+Le formulaire affiche une indisponibilité lorsque la clé publique manque. Le serveur refuse l’envoi sans configuration complète et ne transmet aucun message tant que Cloudflare n’a pas validé le jeton, l’action et le nom d’hôte.
+
 ## Où modifier quoi
 
 | Besoin | Fichier |
@@ -51,7 +61,7 @@ Les dossiers de travail (`senou-pack/`, `CLAUDE.md`, `PREMIER-PROMPT.md`) ne son
 | Textes de l'accueil (hero, services, réalisations, FAQ, pied de page…) | `content/fr.ts` et `content/en.ts` |
 | Textes des pages intérieures, libellés d'interface, pages légales | `content/pages.fr.ts` et `content/pages.en.ts` |
 | Routes FR ↔ EN, hreflang | `content/i18n.ts` |
-| Couleurs, rayons, ombres, thème clair / blanc | `app/globals.css` (tokens issus de `senou-pack/brand/tokens.css`) |
+| Couleurs, rayons, ombres, thème clair / sombre | `app/globals.css` (tokens issus de `senou-pack/brand/tokens.css`) |
 | Logos | `public/brand/` (clair, sombre, icône) ; favicon `app/icon.svg` |
 | Logos et captures des réalisations et partenaires | `public/logos/`, `public/work/`, liés dans `content/media.ts` |
 | Sections de l'accueil | `components/sections/` |
@@ -79,9 +89,9 @@ Ensuite, chaque modification de la feuille apparaît sur le site en 5 minutes en
 
 La liste des contenus à valider (opérateurs de paiement, descriptions des réalisations, WhatsApp, réseaux sociaux, mentions légales) se trouve dans `content/placeholders.md`. Les pages légales doivent être relues par un juriste.
 
-## Thème clair / blanc
+## Thème clair / sombre
 
-Un bouton rond fixé sur le bord droit de l'écran permet de basculer entre le fond clair bleuté (par défaut) et le fond blanc. Le choix est mémorisé dans le navigateur du visiteur. Pour imposer un seul fond, retirer `<ThemeToggle />` dans `components/layout/RootDocument.tsx`.
+Un bouton rond fixé sur le bord droit de l'écran permet de basculer entre les modes clair et sombre. Au premier affichage, le site utilise la préférence du système. Le choix est mémorisé dans le navigateur du visiteur. Pour imposer un seul fond, retirer `<ThemeToggle />` dans `components/layout/RootDocument.tsx`.
 
 ## Édition de fin d’année 2026
 
@@ -89,8 +99,8 @@ Pour prévisualiser l’édition sur l’accueil français et anglais, lancer
 `NEXT_PUBLIC_HOLIDAY_EDITION=1 npm run dev`.
 
 Période proposée du 1er décembre 2026 au 6 janvier 2027 inclus.
-Compiler l’export statique avec `NEXT_PUBLIC_HOLIDAY_EDITION=1 npm run build`
+Compiler le site avec `NEXT_PUBLIC_HOLIDAY_EDITION=1 npm run build`
 en conservant le réglage `SITE_LIVE` de l’environnement de publication.
-Le site statique conserve l’édition de son dernier export. Pour revenir à
+Le site conserve l’édition de sa dernière compilation. Pour revenir à
 l’accueil habituel le 7 janvier, recompiler sans la variable festive et
-publier le nouvel export.
+déployer la nouvelle version.

@@ -9,6 +9,7 @@ export const en = {
   nav: {
     links: [
       { label: "Services", href: "/en/#services" },
+      { label: "Digital cards", href: "/en/digital-cards" },
       { label: "Method", href: "/en/#methode" },
       { label: "Work", href: "/en/#realisations" },
       { label: "Partners", href: "/en/#partenaires" },
@@ -134,7 +135,7 @@ export const en = {
   footer: {
     tagline: "Custom digital, simple and useful, with you wherever you are.",
     columns: [
-      { title: "Company", links: [{ label: "Services", href: "/en/#services" }, { label: "Method", href: "/en/#methode" }, { label: "Work", href: "/en/#realisations" }, { label: "Partners", href: "/en/#partenaires" }, { label: "FAQ", href: "/en/faq" }] },
+      { title: "Company", links: [{ label: "Services", href: "/en/#services" }, { label: "Digital cards", href: "/en/digital-cards" }, { label: "Method", href: "/en/#methode" }, { label: "Work", href: "/en/#realisations" }, { label: "Partners", href: "/en/#partenaires" }, { label: "FAQ", href: "/en/faq" }] },
       { title: "Legal", links: [{ label: "Terms", href: "/en/terms" }, { label: "Privacy policy", href: "/en/privacy" }] },
       { title: "Contact", links: [{ label: "Contact us", href: "/en/contact" }, { label: "Support", href: "/en/support" }] },
     ],

@@ -5,7 +5,7 @@ import { useI18n } from "@/components/providers/I18n";
 import type { LegalSection } from "@/content/pages.fr";
 import s from "./LegalDocument.module.css";
 
-export function LegalDocument({ sections, updated }: { sections: readonly LegalSection[]; updated: string }) {
+export function LegalDocument({ sections, updated, sectionNotes }: { sections: readonly LegalSection[]; updated: string; sectionNotes?: Readonly<Record<string, React.ReactNode>> }) {
   const { p, r, locale } = useI18n();
   const builtOn = new Date(`${process.env.NEXT_PUBLIC_BUILD_DATE}T12:00:00Z`);
   const updatedOn = isNaN(builtOn.getTime()) ? "" : builtOn.toLocaleDateString(locale === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -51,6 +51,7 @@ export function LegalDocument({ sections, updated }: { sections: readonly LegalS
               {sec.paragraphs.map((p, k) => (
                 <p key={k}>{p}</p>
               ))}
+              {sectionNotes?.[sec.id]}
               {sec.bullets && (
                 <ul className={s.bullets}>
                   {sec.bullets.map((b, k) => (

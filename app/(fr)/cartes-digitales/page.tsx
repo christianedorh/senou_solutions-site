@@ -1,20 +1,8 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { DigitalCardsRoute } from "@/components/pages/DigitalCardsRoute";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata = {
-  title: "Cartes digitales | SENOU Solutions",
-  description: "Découvrez nos cartes de visite NFC Basique, Premium et VIP personnalisables.",
-};
+export const metadata = pageMetadata("digitalCards", "fr");
 
-export default function DigitalCardsPage() {
-  const document = readFileSync(join(process.cwd(), "public/cartes-digitales.html"), "utf8");
-  const content = document.slice(document.indexOf("<style>"), document.indexOf("<script>"));
-  return (
-    <>
-      <div dangerouslySetInnerHTML={{ __html: content }} />
-      <VipContactScript />
-    </>
-  );
+export default function Page() {
+  return <DigitalCardsRoute locale="fr" />;
 }
-
-import { VipContactScript } from "./vip-contact";

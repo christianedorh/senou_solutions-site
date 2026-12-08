@@ -107,7 +107,7 @@ export function Nav({ visible, holiday = false }: { visible: boolean; holiday?: 
         </a>
         <nav className={s.links} aria-label={p.ui.mainNav}>
           {t.nav.links.map((l) => (
-            <a key={l.href} href={cleanHref(l.href)} className={s.link}>
+            <a key={l.href} href={cleanHref(l.href)} className={s.link} aria-current={l.href === pathname ? "page" : undefined}>
               {l.label}
             </a>
           ))}
@@ -148,6 +148,7 @@ export function Nav({ visible, holiday = false }: { visible: boolean; holiday?: 
                   key={l.href}
                   href={cleanHref(l.href)}
                   className={s.menuLink}
+                  aria-current={l.href === pathname ? "page" : undefined}
                   onClick={() => setOpen(false)}
                   initial={{ y: 40, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}

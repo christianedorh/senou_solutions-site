@@ -1,0 +1,78 @@
+export const digitalCardsContent = {
+  fr: {
+    label: "Cartes de visite digitales",
+    title: ["Vos coordonnées,", "en un geste."],
+    intro: "Tendez votre carte à la fin d’un rendez-vous. Un téléphone compatible NFC peut ouvrir votre profil pour retrouver vos coordonnées et votre site.",
+    browse: "Découvrir les trois cartes",
+    quote: "Demander un devis entreprise",
+    collection: "Choisissez votre carte.",
+    faces: ["Recto", "Verso"],
+    profile: "Mon profil digital",
+    qrAlt: "QR code de démonstration vers senousolutions.com",
+    cards: [
+      { name: "Basique", description: "Une carte blanche au graphisme épuré, pour les rencontres du quotidien.", price: "15 000 F CFA", detail: "PVC · Puce NFC NTAG215 · Design SENOU Solutions.", action: "Choisir la Basique" },
+      { name: "Premium", description: "Une composition bleu nuit aux lignes cyan, signée SENOU Solutions.", price: "25 000 F CFA", detail: "PVC · Puce NFC NTAG215 · Design bleu nuit.", action: "Choisir la Premium" },
+      { name: "VIP personnalisable", description: "Votre identité, votre matière et une création conçue avec vous.", price: "À partir de 39 900 F CFA", detail: "Aluminium, titane, bois ou matière de votre choix, à étudier selon votre projet.", action: "Choisir ma matière" },
+    ],
+    management: {
+      title: "Gérez les cartes de votre équipe",
+      intro: "Une application web pour attribuer les cartes, mettre à jour les profils depuis un espace d’administration et désactiver un accès lors d’un départ.",
+      options: [
+        ["Solution SENOU adaptable", "Un socle de gestion propriétaire, configuré selon vos équipes, votre charte et vos droits d’accès."],
+        ["Application sur mesure", "Un outil conçu pour vos processus, avec les rôles et les intégrations définis avec vous."],
+      ],
+      maintenance: "Tarifs sur devis. Sur demande, le devis peut inclure le support, les mises à jour et le suivi de l’application.",
+      action: "Demander un devis pour l’application",
+    },
+    how: "Comment ça marche ?",
+    steps: [
+      ["Présentez la carte", "Approchez-la de la zone NFC du téléphone de votre interlocuteur."],
+      ["Ouvrez le profil", "Il touche la notification qui apparaît à l’écran."],
+      ["Gardez le contact", "Il retrouve les coordonnées et les liens que vous avez choisis de partager."],
+    ],
+    usesTitle: "Que voulez-vous partager ?",
+    uses: [
+      ["Un portfolio en rendez-vous", "Un photographe présente ses dernières séries en ouvrant sa galerie sur le téléphone du client."],
+      ["Un catalogue sur un stand", "Un visiteur retrouve les fiches produits et garde le lien pour les consulter après le salon."],
+      ["Un rendez-vous à réserver", "Un consultant partage sa page de réservation pour que son interlocuteur choisisse un créneau."],
+    ],
+  },
+  en: {
+    label: "Digital business cards",
+    title: ["Share your details", "with a tap."],
+    intro: "Present your card at the end of a meeting. An NFC-compatible phone can open your profile with your contact details and website.",
+    browse: "Explore the three cards",
+    quote: "Get a business quote",
+    collection: "Choose your card.",
+    faces: ["Front", "Back"],
+    profile: "My digital profile",
+    qrAlt: "Demo QR code for senousolutions.com",
+    cards: [
+      { name: "Basic", description: "A clean white card for everyday introductions.", price: "15,000 CFA francs", detail: "PVC · NTAG215 NFC chip · SENOU Solutions design.", action: "Choose Basic" },
+      { name: "Premium", description: "A midnight-blue design with cyan lines by SENOU Solutions.", price: "25,000 CFA francs", detail: "PVC · NTAG215 NFC chip · Midnight-blue design.", action: "Choose Premium" },
+      { name: "Custom VIP", description: "A card designed with you, in your own style and choice of material.", price: "From 39,900 CFA francs", detail: "Aluminium, titanium, wood or a material we can assess for your project.", action: "Choose a material" },
+    ],
+    management: {
+      title: "Manage your team’s cards",
+      intro: "A web app to assign cards, update profiles from an admin dashboard and revoke access when a team member leaves.",
+      options: [
+        ["Configurable SENOU platform", "Our own card management platform, configured for your teams, brand and access permissions."],
+        ["Custom-built app", "Software designed around your workflows, with roles and integrations agreed with your team."],
+      ],
+      maintenance: "Pricing on request. Your quote can include support, updates and ongoing upkeep.",
+      action: "Get a quote for the app",
+    },
+    how: "How does it work?",
+    steps: [
+      ["Present your card", "Hold it near the NFC reader on the other person’s phone."],
+      ["Open your profile", "They tap the notification on their screen."],
+      ["Stay in touch", "They can find the contact details and links you’ve chosen to share."],
+    ],
+    usesTitle: "What would you like to share?",
+    uses: [
+      ["A portfolio at a meeting", "A photographer opens their gallery on a client’s phone to show recent work."],
+      ["A catalogue at a trade show", "A visitor saves the links to product details to browse after the show."],
+      ["A booking page", "A consultant shares their booking page so a prospective client can pick a time."],
+    ],
+  },
+};
