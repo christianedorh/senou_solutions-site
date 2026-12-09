@@ -1,6 +1,6 @@
 import Image from "next/image";
 import {
-  ArrowsClockwise, Cardholder, ChartBar, CheckCircle, ClipboardText, Clock, Cloud, ContactlessPayment, Database, DeviceMobile, Gift,
+  ArrowsClockwise, ChartBar, CheckCircle, ClipboardText, Clock, Cloud, ContactlessPayment, Database, DeviceMobile,
   HardDrives, Leaf, LockKey, PaintBrush, ShieldCheck, UserCircle, WifiSlash, Wrench,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Locale } from "@/content/i18n";
@@ -19,7 +19,6 @@ const proofIcons = [DeviceMobile, ContactlessPayment, WifiSlash, Database];
 const benefitIcons = [ArrowsClockwise, LockKey, PaintBrush, Leaf];
 const featureIcons = [UserCircle, ContactlessPayment, ShieldCheck, ClipboardText];
 const deploymentIcons = [Cloud, HardDrives, Wrench];
-const sleeveIcons = [Cardholder, ShieldCheck, Gift];
 
 function CardFront({ finish, label }: { finish: Finish; label: string }) {
   return (
@@ -27,6 +26,63 @@ function CardFront({ finish, label }: { finish: Finish; label: string }) {
       <Logo variant={finish === "premium" ? "dark" : "light"} />
       <strong>{label}</strong>
       <span className={s.nfc} aria-hidden="true"><ContactlessPayment size="1.15em" /></span>
+    </div>
+  );
+}
+
+function MiniCard({ tone, logo, name }: { tone: "white" | "navy"; logo: string; name: string }) {
+  return (
+    <div className={`${s.mockCard} ${tone === "navy" ? s.mockNavy : s.mockWhite}`}>
+      <small>{logo}</small>
+      <b>{name}</b>
+    </div>
+  );
+}
+
+function SleeveMock({ kind, color, logo, name, shield }: { kind: string; color: string; logo: string; name: string; shield: string }) {
+  if (kind === "clear") {
+    return (
+      <div className={s.mockClear}>
+        <MiniCard tone="navy" logo={logo} name={name} />
+        <span className={s.clearShell} style={{ background: color }} />
+        <span className={s.notchTop} />
+      </div>
+    );
+  }
+  if (kind === "flap") {
+    return (
+      <div className={s.mockFlap} style={{ background: color }}>
+        <span className={s.flap} />
+        <span className={s.magnet} />
+        <em>{logo}</em>
+      </div>
+    );
+  }
+  return (
+    <div className={s.mockPocket}>
+      <MiniCard tone={kind === "shield" ? "navy" : "white"} logo={logo} name={name} />
+      <div className={`${s.pocket} ${kind === "leather" ? s.leather : s.metal}`} style={{ background: color }}>
+        {kind === "leather" && <span className={s.notchPocket} />}
+        <em>{logo}</em>
+        {kind === "shield" && <small><ShieldCheck size={13} weight="bold" aria-hidden="true" />{shield}</small>}
+      </div>
+    </div>
+  );
+}
+
+function BoxMock({ kind, logo, name }: { kind: string; logo: string; name: string }) {
+  if (kind === "lid") {
+    return (
+      <div className={s.mockLid}>
+        <div className={s.lid}><em>{logo}</em><span /></div>
+        <div className={s.base}><MiniCard tone="white" logo={logo} name={name} /></div>
+      </div>
+    );
+  }
+  return (
+    <div className={s.mockDrawer}>
+      <div className={s.drawer}><MiniCard tone="navy" logo={logo} name={name} /></div>
+      <div className={s.drawerShell}><em>{logo}</em></div>
     </div>
   );
 }
@@ -172,17 +228,34 @@ export function DigitalCardsRoute({ locale }: { locale: Locale }) {
             <h2 className="h2" id="sleeves-title">{copy.accessories.title}</h2>
             <p>{copy.accessories.intro}</p>
           </div>
-          <div className={s.grid}>
-            {copy.accessories.items.map(([title, description], index) => {
-              const Icon = sleeveIcons[index];
-              return (
-                <article className={s.tile} key={title}>
-                  <span className={s.icon}><Icon size={22} weight="duotone" aria-hidden="true" /></span>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </article>
-              );
-            })}
+          <div className={s.sleeves}>
+            {copy.accessories.items.map((item) => (
+              <article className={s.sleeveCard} key={item.kind}>
+                <div className={s.sleeveStage} aria-hidden="true">
+                  <SleeveMock kind={item.kind} color={item.colors[0][1]} logo={copy.accessories.logo} name={copy.accessories.name} shield={copy.accessories.shield} />
+                </div>
+                <ul className={s.swatches} aria-label={copy.accessories.colorsLabel}>
+                  {item.colors.map(([label, color]) => (
+                    <li key={label}><span className={s.swatch} style={{ background: color }} aria-hidden="true" />{label}</li>
+                  ))}
+                </ul>
+                <h3>{item.name}</h3>
+                <p>{item.text}</p>
+                <p className={s.finish}>{item.finish}</p>
+              </article>
+            ))}
+          </div>
+          <h3 className={s.boxesTitle}>{copy.accessories.boxesTitle}</h3>
+          <div className={s.boxes}>
+            {copy.accessories.boxes.map((box) => (
+              <article className={s.sleeveCard} key={box.kind}>
+                <div className={s.sleeveStage} aria-hidden="true">
+                  <BoxMock kind={box.kind} logo={copy.accessories.logo} name={copy.accessories.name} />
+                </div>
+                <h3>{box.name}</h3>
+                <p>{box.text}</p>
+              </article>
+            ))}
           </div>
           <div className={s.sleevesFoot}>
             <p className={s.muted}>{copy.accessories.note}</p>

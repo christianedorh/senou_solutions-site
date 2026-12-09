@@ -15,7 +15,7 @@ type Model = (typeof cardModels)[number];
 type Solution = (typeof managementSolutions)[number];
 type RequestType = (typeof requestTypes)[number];
 const isPlatformOption = (option: string) => (platformOptions as readonly string[]).includes(option);
-const isSleeve = (option: string) => option === "sleeve" || option === "shieldSleeve" || option === "presentationBox";
+const isSleeve = (option: string) => ["sleeve", "leatherSleeve", "shieldSleeve", "flapSleeve", "presentationBox"].includes(option);
 type Status = "idle" | "verifying" | "sending" | "sent" | "selection" | "invalid" | "captcha" | "unavailable";
 
 function RequiredMark() {
@@ -268,9 +268,7 @@ export function CardQuote({ locale }: { locale: Locale }) {
                 <label key={option}>
                   {option === "samples"
                     ? <input type="checkbox" name="options" value={option} checked={sample} onChange={(event) => setSample(event.target.checked)} />
-                    : isSleeve(option) && sleeves
-                      ? <input type="checkbox" name="options" value={option} defaultChecked />
-                      : <input type="checkbox" name="options" value={option} />}
+                    : <input type="checkbox" name="options" value={option} />}
                   {copy.options[option]}
                 </label>
               ))}
