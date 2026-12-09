@@ -1,12 +1,15 @@
 import { createHash } from "node:crypto";
 import { sendLocalQuote } from "@/lib/quote-mail";
-import { cardMaterials, cardModels, cardOptions, contactAction, isChoice, managementSolutions, quoteAction, quoteEmail } from "@/lib/card-quote";
+import { cardMaterials, cardModels, cardOptions, contactAction, deployments, isChoice, managementSolutions, quoteAction, quoteEmail, requestTypes } from "@/lib/card-quote";
 
 const maxBodyBytes = 20_000;
-const models = { basic: "Basique", premium: "Premium", vip: "VIP" };
+const models = { basic: "Basique", premium: "Premium", vip: "VIP", executive: "Collection Dirigeants", team: "Collection Équipes" };
 const materials = { aluminium: "Aluminium", titanium: "Titane", wood: "Bois", other: "Autre" };
 const solutions = { senou: "Plateforme propriétaire SENOU", custom: "Plateforme sur mesure" };
-const options = { branding: "Logo et charte graphique", profiles: "Profils individuels", qr: "QR code personnalisé", maintenance: "Maintenance sur demande" };
+const options = { branding: "Logo et charte graphique", profiles: "Profils individuels", qr: "QR code personnalisé", accessories: "Étuis et coffrets", samples: "Échantillon demandé", training: "Formation des administrateurs", maintenance: "Maintenance sur demande" };
+const requestLabels = { personal: "Particulier", organisation: "Organisation", tender: "Appel d’offres" };
+const deploymentLabels = { hosted: "Hébergée par SENOU", onPremise: "Sur les serveurs du client", undecided: "À définir" };
+const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
 function failure(error: string, status: number) {
   return Response.json({ error }, { status });
@@ -64,6 +67,12 @@ export async function POST(request: Request) {
   const customMaterial = field("customMaterial");
   const details = field("details");
   const preferredSolution = field("managementSolution");
+  const requestType = field("requestType");
+  const specs = field("specs");
+  const deployment = field("deployment");
+  const tenderReference = field("tenderReference");
+  const tenderDeadline = field("tenderDeadline");
+  const deadline = field("deadline");
   const token = field("token");
   const requestId = field("requestId");
   const rawOptions: unknown[] | null = Array.isArray(data.options) ? data.options : null;
@@ -90,6 +99,10 @@ export async function POST(request: Request) {
     || (preferredSolution && !solution)
     || !selectedOptions || selectedOptions.length > cardOptions.length
     || !selectedOptions.every((option) => isChoice(cardOptions, option))
+    || (requestType && !isChoice(requestTypes, requestType))
+    || (deployment && !isChoice(deployments, deployment))
+    || specs.length > 1000 || tenderReference.length > 160
+    || (tenderDeadline && !isoDate.test(tenderDeadline)) || (deadline && !isoDate.test(deadline))
   )) {
     return failure("invalid", 400);
   }
@@ -119,6 +132,9 @@ export async function POST(request: Request) {
   ].join("\n");
   const text = contact ? contactText : [
     `Langue : ${language}`,
+    isChoice(requestTypes, requestType) && `Type de demande : ${requestLabels[requestType]}`,
+    requestType === "tender" && tenderReference && `Appel d’offres : ${tenderReference}`,
+    requestType === "tender" && tenderDeadline && `Date limite de dépôt : ${tenderDeadline}`,
     `Nom : ${name}`,
     `Entreprise : ${company || "—"}`,
     `E-mail : ${email}`,
@@ -127,8 +143,11 @@ export async function POST(request: Request) {
     needsAdvice && "Modèles : À conseiller",
     (Boolean(selectedModels?.length) || needsAdvice) && `Quantité totale : ${quantity}`,
     vipMaterial && `Matière : ${vipMaterial === "other" ? customMaterial : materials[vipMaterial]}`,
+    specs && `Spécifications : ${specs}`,
     `Options : ${cardOptions.filter((option) => selectedOptions?.includes(option)).map((option) => options[option]).join(", ") || "—"}`,
     (solution || legacyManagement) && `Plateforme de gestion : ${solution ? solutions[solution] : "À définir"}`,
+    solution && isChoice(deployments, deployment) && `Déploiement : ${deploymentLabels[deployment]}`,
+    deadline && `Date souhaitée : ${deadline}`,
     details && `Projet :\n${details}`,
   ].filter(Boolean).join("\n");
   const idempotency = createHash("sha256").update(requestId).update(text).digest("hex");

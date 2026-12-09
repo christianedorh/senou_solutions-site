@@ -1,6 +1,9 @@
-export const cardModels = ["basic", "premium", "vip"] as const;
+export const cardModels = ["basic", "premium", "vip", "executive", "team"] as const;
 export const cardMaterials = ["aluminium", "titanium", "wood", "other"] as const;
-export const cardOptions = ["branding", "profiles", "qr", "maintenance"] as const;
+export const cardOptions = ["branding", "profiles", "qr", "accessories", "samples", "training", "maintenance"] as const;
+export const platformOptions = ["training", "maintenance"] as const;
+export const requestTypes = ["personal", "organisation", "tender"] as const;
+export const deployments = ["hosted", "onPremise", "undecided"] as const;
 export const managementSolutions = ["senou", "custom"] as const;
 export const contactAction = "contact_form";
 export const quoteAction = "card_quote";

@@ -139,4 +139,33 @@ describe("card quote delivery", () => {
     expect(new Headers(request?.headers).get("Idempotency-Key"))
       .toBe(new Headers(upstream.mock.calls[3][1]?.headers).get("Idempotency-Key"));
   });
+  it("forwards the tender details, free specifications and deployment choice", async () => {
+    upstream
+      .mockResolvedValueOnce(Response.json({ success: true, action: "card_quote", hostname: "example.com" }))
+      .mockResolvedValueOnce(Response.json({ id: "tender-message" }));
+    const response = await send({
+      models: ["executive", "team"],
+      material: "",
+      customMaterial: "",
+      quantity: "150",
+      options: ["accessories", "samples", "training"],
+      managementSolution: "custom",
+      ...({ requestType: "tender", tenderReference: "AOON 041", tenderDeadline: "2027-01-15", specs: "Puce sécurisée, métal gravé", deployment: "onPremise" } as object),
+    });
+    expect(response.status).toBe(200);
+    const { text } = JSON.parse(String(upstream.mock.calls[1][1]?.body));
+    expect(text).toContain("Type de demande : Appel d’offres");
+    expect(text).toContain("Appel d’offres : AOON 041");
+    expect(text).toContain("Modèles : Collection Dirigeants, Collection Équipes");
+    expect(text).toContain("Spécifications : Puce sécurisée, métal gravé");
+    expect(text).toContain("Déploiement : Sur les serveurs du client");
+    expect(text).toContain("Échantillon demandé");
+  });
+
+  it("rejects unknown request types, deployments and malformed dates", async () => {
+    expect((await send({ ...({ requestType: "other" } as object) })).status).toBe(400);
+    expect((await send({ ...({ deployment: "cloud" } as object) })).status).toBe(400);
+    expect((await send({ ...({ deadline: "15/01/2027" } as object) })).status).toBe(400);
+    expect(upstream).not.toHaveBeenCalled();
+  });
 });

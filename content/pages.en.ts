@@ -63,7 +63,7 @@ export const pagesEn = {
     faqEyebrow: "FAQ",
   },
   meta: {
-    digitalCards: { title: "Digital business cards | SENOU Solutions", description: "Explore our Basic, Premium and custom VIP NFC business cards." },
+    digitalCards: { title: "Digital business cards | SENOU Solutions", description: "NFC and QR code digital business cards, a management platform for organisations, on-premise deployment and tender responses." },
     faq: { title: "FAQ — SENOU Solutions", description: "Answers to your questions about our services, our method, payment integration and project follow-up." },
     contact: { title: "Contact us — SENOU Solutions", description: "Tell us about your web, mobile or payment project. SENOU Solutions, Lomé, Togo." },
     support: { title: "Support — SENOU Solutions", description: "An issue with a platform, an app or a payment flow we delivered? Here is how to reach us." },

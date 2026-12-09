@@ -297,7 +297,7 @@
   font-weight: 600;
 }
 
-.fields input:not([type="checkbox"]),
+.fields input:not([type="checkbox"]):not([type="radio"]),
 .fields select,
 .fields textarea,
 .draft textarea {
@@ -462,5 +462,486 @@
 @media (max-width: 450px) {
   .fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ——— Refonte 2026-12 : sections organisation, plateforme, appels d'offres ——— */
+.proof {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.proof li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.proof svg {
+  color: var(--blue);
+}
+
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: calc(clamp(48px, 7vw, 96px) * -0.55);
+}
+
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: border-color var(--dur-micro), color var(--dur-micro);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .jump a:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+}
+
+.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(20px, 2.2vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+}
+
+.tile h3 {
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.tile p,
+.dots {
+  color: var(--ink-2);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--mist);
+  color: var(--blue);
+}
+
+:global([data-theme="dark"]) .icon {
+  color: var(--cyan);
+}
+
+.dots {
+  display: grid;
+  gap: 8px;
+  font-size: 0.95rem;
+}
+
+.dots li {
+  position: relative;
+  padding-left: 16px;
+}
+
+.dots li::before {
+  content: "";
+  position: absolute;
+  top: 0.62em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+.note,
+.onDemand,
+.delay {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 20px;
+  color: var(--ink-2);
+}
+
+.note svg,
+.onDemand svg,
+.delay svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--blue);
+}
+
+.onDemand {
+  padding: 16px 20px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-md);
+}
+
+.onDemand strong {
+  color: var(--heading);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding: 4px 12px;
+  border-radius: var(--r-pill);
+  background: var(--mist);
+  color: var(--heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Bande navy : offre organisation */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(24px, 5vw, 64px);
+  padding: clamp(24px, 5vw, 64px);
+  border-radius: var(--r-lg);
+  background: radial-gradient(ellipse at 100% 0%, #1f6fe033, transparent 60%), var(--navy);
+  color: #dfe8f6;
+}
+
+.band h2,
+.band h3 {
+  color: #fff;
+}
+
+.bandIntro {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 18px;
+}
+
+.bandBody {
+  display: grid;
+  gap: 20px;
+}
+
+.collections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.collections article {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.collections h3 {
+  font-size: 1.1rem;
+}
+
+.executive {
+  background: linear-gradient(140deg, rgba(242, 180, 65, 0.16), rgba(255, 255, 255, 0.04)) !important;
+  border-color: rgba(242, 180, 65, 0.4) !important;
+}
+
+.design {
+  display: grid;
+  gap: 12px;
+}
+
+.design h3,
+.after h3 {
+  font-size: 1.1rem;
+}
+
+.checks {
+  display: grid;
+  gap: 10px;
+}
+
+.checks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.checks svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--cyan);
+}
+
+/* Fiche technique */
+.specs {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 5vw, 64px);
+  align-items: start;
+}
+
+.specsIntro {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.specsIntro p {
+  color: var(--ink-2);
+}
+
+.sheet {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+}
+
+.sheet div {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.35fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 14px 20px;
+}
+
+.sheet div + div {
+  border-top: 1px solid var(--line);
+}
+
+.sheet dt {
+  color: var(--heading);
+  font-weight: 700;
+}
+
+.sheet dd {
+  margin: 0;
+  color: var(--ink-2);
+}
+
+/* Accompagnement */
+.support {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: clamp(24px, 5vw, 56px);
+  padding: clamp(20px, 5vw, 56px);
+  border-radius: var(--r-lg);
+  background: var(--paper-2);
+}
+
+.delay {
+  margin-top: 12px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0 16px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.timeline li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  background: var(--white);
+  font-weight: 600;
+  counter-increment: step;
+}
+
+.timeline li::before {
+  content: counter(step, decimal-leading-zero);
+  color: var(--blue);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.muted {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.after {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 24px;
+  border-radius: var(--r-md);
+  background: var(--white);
+}
+
+.after svg {
+  color: var(--blue);
+}
+
+/* Appels d'offres */
+.tender {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: clamp(16px, 3vw, 32px);
+  padding: clamp(20px, 4vw, 44px);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--r-lg);
+  background: var(--white);
+}
+
+.tenderIcon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(242, 180, 65, 0.18);
+  color: #9a6a10;
+}
+
+:global([data-theme="dark"]) .tenderIcon {
+  color: var(--gold);
+}
+
+.tenderBody {
+  display: grid;
+  gap: 14px;
+}
+
+.tenderBody p {
+  color: var(--ink-2);
+}
+
+.tenderBody .checks {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+}
+
+.tenderBody .checks svg {
+  color: var(--blue);
+}
+
+.tender > a {
+  align-self: center;
+  white-space: normal;
+  text-align: center;
+}
+
+/* Références */
+.references {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+}
+
+.references ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.references li {
+  display: grid;
+  gap: 2px;
+  padding: 14px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+}
+
+.references strong {
+  color: var(--heading);
+  letter-spacing: 0.04em;
+}
+
+.references span {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+
+.faq {
+  display: grid;
+  gap: 20px;
+  max-width: 880px;
+}
+
+/* Formulaire : type de demande en segments */
+.segmented label {
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+}
+
+.segmented label:has(input:checked) {
+  border-color: var(--blue);
+  background: var(--mist);
+  color: var(--heading);
+}
+
+.fieldHint {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1024px) {
+  .four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .four,
+  .band,
+  .collections,
+  .specs,
+  .support,
+  .timeline,
+  .tender,
+  .tenderBody .checks {
+    grid-template-columns: 1fr;
+  }
+
+  .jump {
+    margin-top: -24px;
+  }
+
+  .sheet div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .tender > a {
+    justify-self: start;
   }
 }

@@ -5,7 +5,7 @@ import { CheckCircle } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/content/i18n";
 import { PrivacyDialog } from "./PrivacyDialog";
-import { cardMaterials, cardModels, cardOptions, isChoice, managementSolutions, quoteAction, quoteEmail } from "@/lib/card-quote";
+import { cardMaterials, cardModels, cardOptions, deployments, isChoice, managementSolutions, platformOptions, quoteAction, quoteEmail, requestTypes } from "@/lib/card-quote";
 import { verifyVisitor } from "@/lib/turnstile-client";
 import { cardQuoteContent } from "./card-quote-content";
 import s from "./DigitalCardsRoute.module.css";
@@ -13,6 +13,8 @@ import s from "./DigitalCardsRoute.module.css";
 const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 type Model = (typeof cardModels)[number];
 type Solution = (typeof managementSolutions)[number];
+type RequestType = (typeof requestTypes)[number];
+const isPlatformOption = (option: string) => (platformOptions as readonly string[]).includes(option);
 type Status = "idle" | "verifying" | "sending" | "sent" | "selection" | "invalid" | "captcha" | "unavailable";
 
 function RequiredMark() {
@@ -23,6 +25,8 @@ export function CardQuote({ locale }: { locale: Locale }) {
   const [models, setModels] = useState<Model[]>([]);
   const [solution, setSolution] = useState<Solution | "">("");
   const [material, setMaterial] = useState("");
+  const [requestType, setRequestType] = useState<RequestType | "">("");
+  const [sample, setSample] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [scriptFailed, setScriptFailed] = useState(false);
   const [draft, setDraft] = useState("");
@@ -33,21 +37,34 @@ export function CardQuote({ locale }: { locale: Locale }) {
   const requestId = useRef<string | null>(null);
 
   useEffect(() => {
-    const chosen = new URLSearchParams(window.location.search).get("carte");
-    if (isChoice(cardModels, chosen)) setModels([chosen]);
+    const params = new URLSearchParams(window.location.search);
+    const chosen = params.get("carte");
+    const type = params.get("type");
+    if (isChoice(requestTypes, type)) setRequestType(type);
+    if (params.get("options") === "samples") setSample(true);
+    if (chosen === "organisation") setRequestType("organisation");
+    if (isChoice(cardModels, chosen)) {
+      setModels([chosen]);
+      if (chosen === "executive" || chosen === "team") setRequestType("organisation");
+    }
     else if (window.location.hash === "#materiaux") setModels(["vip"]);
   }, []);
 
   const pending = status === "verifying" || status === "sending";
   const hasCards = models.length > 0;
   const hasVip = models.includes("vip");
+  const isTender = requestType === "tender";
   const manualOnly = !sitekey || scriptFailed;
 
   function prepareEmail(values: FormData) {
     const field = (key: string) => String(values.get(key) ?? "").trim();
     const selectedOptions = cardOptions.filter((option) => values.getAll("options").includes(option));
     const selectedMaterial = hasVip && isChoice(cardMaterials, material) ? material : null;
+    const deployment = field("deployment");
     setDraft([
+      requestType && `${copy.requestType} — ${copy.requestTypes[requestType]}`,
+      isTender && field("tenderReference") && `${copy.tenderReference} — ${field("tenderReference")}`,
+      isTender && field("tenderDeadline") && `${copy.tenderDeadline} — ${field("tenderDeadline")}`,
       `${copy.name} — ${field("name")}`,
       field("company") && `${copy.company} — ${field("company")}`,
       `${copy.email} — ${field("email")}`,
@@ -55,7 +72,10 @@ export function CardQuote({ locale }: { locale: Locale }) {
       hasCards && `${copy.model} — ${cardModels.filter((model) => models.includes(model)).map((model) => copy.models[model]).join(", ")}`,
       hasCards && `${copy.quantity} — ${field("quantity")}`,
       selectedMaterial && `${copy.material} — ${selectedMaterial === "other" ? field("customMaterial") : copy.materials[selectedMaterial]}`,
+      hasCards && field("specs") && `${copy.specs} — ${field("specs")}`,
       solution && `${copy.solution} — ${copy.solutions[solution]}`,
+      solution && isChoice(deployments, deployment) && `${copy.deployment} — ${copy.deployments[deployment]}`,
+      !isTender && field("deadline") && `${copy.deadline} — ${field("deadline")}`,
       selectedOptions.map((option) => copy.options[option]).join(", "),
       field("details"),
     ].filter(Boolean).join("\n"));
@@ -118,6 +138,8 @@ export function CardQuote({ locale }: { locale: Locale }) {
         setModels([]);
         setSolution("");
         setMaterial("");
+        setRequestType("");
+        setSample(false);
         setDraft("");
         requestId.current = null;
         setStatus("sent");
@@ -157,6 +179,22 @@ export function CardQuote({ locale }: { locale: Locale }) {
         <noscript><p>{copy.noscript} <a href={mailSubject}>{quoteEmail}</a></p></noscript>
         <p className={s.required}>{copy.required}</p>
         <fieldset className={s.fields} disabled={pending} aria-label={copy.title}>
+          <fieldset className={`${s.options} ${s.segmented}`}>
+            <legend>{copy.requestType}</legend>
+            {requestTypes.map((type) => (
+              <label key={type}>
+                <input type="radio" name="requestType" value={type} checked={requestType === type} onChange={() => setRequestType(type)} />
+                {copy.requestTypes[type]}
+              </label>
+            ))}
+          </fieldset>
+          {isTender && (
+            <>
+              <label>{copy.tenderReference}<input name="tenderReference" maxLength={160} /></label>
+              <label>{copy.tenderDeadline}<input name="tenderDeadline" type="date" /></label>
+              <p className={s.fieldHint}>{copy.tenderHint} <a href={mailSubject}>{quoteEmail}</a>.</p>
+            </>
+          )}
           <label><span>{copy.name}<RequiredMark /></span><input name="name" autoComplete="name" maxLength={120} required /></label>
           <label>{copy.company}<input name="company" autoComplete="organization" maxLength={160} /></label>
           <label><span>{copy.email}<RequiredMark /></span><input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
@@ -204,11 +242,31 @@ export function CardQuote({ locale }: { locale: Locale }) {
           {hasVip && material === "other" && (
             <label><span>{copy.customMaterial}<RequiredMark /></span><input name="customMaterial" maxLength={120} required /></label>
           )}
-          {(hasCards || solution) && (
+          {hasCards && (
+            <label className={s.detailsField}>{copy.specs}<textarea name="specs" rows={3} maxLength={1000} placeholder={copy.specsPlaceholder} /></label>
+          )}
+          {solution && (
+            <label>
+              {copy.deployment}
+              <select name="deployment" defaultValue="">
+                <option value="">{copy.deployments.undecided}</option>
+                {deployments.filter((choice) => choice !== "undecided").map((choice) => <option key={choice} value={choice}>{copy.deployments[choice]}</option>)}
+              </select>
+            </label>
+          )}
+          {!isTender && (
+            <label>{copy.deadline}<input name="deadline" type="date" /></label>
+          )}
+          {(hasCards || solution || sample) && (
             <fieldset className={s.options}>
               <legend>{copy.optionsLabel}</legend>
-              {cardOptions.filter((option) => option === "maintenance" ? Boolean(solution) : hasCards).map((option) => (
-                <label key={option}><input type="checkbox" name="options" value={option} />{copy.options[option]}</label>
+              {cardOptions.filter((option) => isPlatformOption(option) ? Boolean(solution) : option === "samples" ? hasCards || sample : hasCards).map((option) => (
+                <label key={option}>
+                  {option === "samples"
+                    ? <input type="checkbox" name="options" value={option} checked={sample} onChange={(event) => setSample(event.target.checked)} />
+                    : <input type="checkbox" name="options" value={option} />}
+                  {copy.options[option]}
+                </label>
               ))}
             </fieldset>
           )}

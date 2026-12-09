@@ -65,7 +65,7 @@ export const pagesFr = {
     faqEyebrow: "FAQ",
   },
   meta: {
-    digitalCards: { title: "Cartes digitales | SENOU Solutions", description: "Découvrez nos cartes de visite NFC Basique, Premium et VIP personnalisables." },
+    digitalCards: { title: "Cartes digitales | SENOU Solutions", description: "Cartes de visite digitales NFC et QR code, plateforme de gestion pour les organisations, déploiement sur vos serveurs et réponse aux appels d’offres." },
     faq: { title: "FAQ — SENOU Solutions", description: "Les réponses à vos questions sur nos services, notre méthode, l'intégration de paiement et le suivi de vos projets." },
     contact: { title: "Nous contacter — SENOU Solutions", description: "Parlez-nous de votre projet web, mobile ou de paiement. SENOU Solutions, Lomé, Togo." },
     support: { title: "Support — SENOU Solutions", description: "Un souci sur une plateforme, une application ou un paiement que nous avons livré ? Voici comment nous joindre." },
