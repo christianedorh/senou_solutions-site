@@ -1,6 +1,6 @@
 import Image from "next/image";
 import {
-  ArrowsClockwise, ChartBar, CheckCircle, ClipboardText, Clock, Cloud, ContactlessPayment, Database, DeviceMobile,
+  ArrowsClockwise, Cardholder, ChartBar, CheckCircle, ClipboardText, Clock, Cloud, ContactlessPayment, Database, DeviceMobile, Gift,
   HardDrives, Leaf, LockKey, PaintBrush, ShieldCheck, UserCircle, WifiSlash, Wrench,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Locale } from "@/content/i18n";
@@ -19,6 +19,7 @@ const proofIcons = [DeviceMobile, ContactlessPayment, WifiSlash, Database];
 const benefitIcons = [ArrowsClockwise, LockKey, PaintBrush, Leaf];
 const featureIcons = [UserCircle, ContactlessPayment, ShieldCheck, ClipboardText];
 const deploymentIcons = [Cloud, HardDrives, Wrench];
+const sleeveIcons = [Cardholder, ShieldCheck, Gift];
 
 function CardFront({ finish, label }: { finish: Finish; label: string }) {
   return (
@@ -164,6 +165,29 @@ export function DigitalCardsRoute({ locale }: { locale: Locale }) {
               <div key={term}><dt>{term}</dt><dd>{value}</dd></div>
             ))}
           </dl>
+        </section>
+
+        <section id="etuis" aria-labelledby="sleeves-title">
+          <div className="section-head">
+            <h2 className="h2" id="sleeves-title">{copy.accessories.title}</h2>
+            <p>{copy.accessories.intro}</p>
+          </div>
+          <div className={s.grid}>
+            {copy.accessories.items.map(([title, description], index) => {
+              const Icon = sleeveIcons[index];
+              return (
+                <article className={s.tile} key={title}>
+                  <span className={s.icon}><Icon size={22} weight="duotone" aria-hidden="true" /></span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </article>
+              );
+            })}
+          </div>
+          <div className={s.sleevesFoot}>
+            <p className={s.muted}>{copy.accessories.note}</p>
+            <Button href="?options=etuis#devis" variant="ghost">{copy.accessories.action}</Button>
+          </div>
         </section>
 
         <section id="plateforme-gestion" aria-labelledby="platform-title">

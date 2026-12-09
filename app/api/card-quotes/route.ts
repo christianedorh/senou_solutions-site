@@ -6,7 +6,7 @@ const maxBodyBytes = 20_000;
 const models = { basic: "Basique", premium: "Premium", vip: "VIP", executive: "Collection Dirigeants", team: "Collection Équipes" };
 const materials = { aluminium: "Aluminium", titanium: "Titane", wood: "Bois", other: "Autre" };
 const solutions = { senou: "Plateforme propriétaire SENOU", custom: "Plateforme sur mesure" };
-const options = { branding: "Logo et charte graphique", profiles: "Profils individuels", qr: "QR code personnalisé", accessories: "Étuis et coffrets", samples: "Échantillon demandé", training: "Formation des administrateurs", maintenance: "Maintenance sur demande" };
+const options = { branding: "Logo et charte graphique", profiles: "Profils individuels", qr: "QR code personnalisé", sleeve: "Étui de protection", shieldSleeve: "Étui anti-lecture RFID/NFC", presentationBox: "Coffret de présentation", samples: "Échantillon demandé", training: "Formation des administrateurs", maintenance: "Maintenance sur demande" };
 const requestLabels = { personal: "Particulier", organisation: "Organisation", tender: "Appel d’offres" };
 const deploymentLabels = { hosted: "Hébergée par SENOU", onPremise: "Sur les serveurs du client", undecided: "À définir" };
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
     || ((selectedModels.length || needsAdvice) && !/^[1-9]\d{0,4}$/.test(quantity))
     || (preferredSolution && !solution)
     || !selectedOptions || selectedOptions.length > cardOptions.length
-    || !selectedOptions.every((option) => isChoice(cardOptions, option))
+    || !selectedOptions.every((option) => isChoice(cardOptions, option) || option === "accessories")
     || (requestType && !isChoice(requestTypes, requestType))
     || (deployment && !isChoice(deployments, deployment))
     || specs.length > 1000 || tenderReference.length > 160
@@ -144,7 +144,7 @@ export async function POST(request: Request) {
     (Boolean(selectedModels?.length) || needsAdvice) && `Quantité totale : ${quantity}`,
     vipMaterial && `Matière : ${vipMaterial === "other" ? customMaterial : materials[vipMaterial]}`,
     specs && `Spécifications : ${specs}`,
-    `Options : ${cardOptions.filter((option) => selectedOptions?.includes(option)).map((option) => options[option]).join(", ") || "—"}`,
+    `Options : ${[...cardOptions.filter((option) => selectedOptions?.includes(option)).map((option) => options[option]), ...(selectedOptions?.includes("accessories") ? ["Étuis et coffrets"] : [])].join(", ") || "—"}`,
     (solution || legacyManagement) && `Plateforme de gestion : ${solution ? solutions[solution] : "À définir"}`,
     solution && isChoice(deployments, deployment) && `Déploiement : ${deploymentLabels[deployment]}`,
     deadline && `Date souhaitée : ${deadline}`,

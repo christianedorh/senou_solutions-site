@@ -15,6 +15,7 @@ type Model = (typeof cardModels)[number];
 type Solution = (typeof managementSolutions)[number];
 type RequestType = (typeof requestTypes)[number];
 const isPlatformOption = (option: string) => (platformOptions as readonly string[]).includes(option);
+const isSleeve = (option: string) => option === "sleeve" || option === "shieldSleeve" || option === "presentationBox";
 type Status = "idle" | "verifying" | "sending" | "sent" | "selection" | "invalid" | "captcha" | "unavailable";
 
 function RequiredMark() {
@@ -27,6 +28,7 @@ export function CardQuote({ locale }: { locale: Locale }) {
   const [material, setMaterial] = useState("");
   const [requestType, setRequestType] = useState<RequestType | "">("");
   const [sample, setSample] = useState(false);
+  const [sleeves, setSleeves] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [scriptFailed, setScriptFailed] = useState(false);
   const [draft, setDraft] = useState("");
@@ -42,6 +44,7 @@ export function CardQuote({ locale }: { locale: Locale }) {
     const type = params.get("type");
     if (isChoice(requestTypes, type)) setRequestType(type);
     if (params.get("options") === "samples") setSample(true);
+    if (params.get("options") === "etuis") setSleeves(true);
     if (chosen === "organisation") setRequestType("organisation");
     if (isChoice(cardModels, chosen)) {
       setModels([chosen]);
@@ -140,6 +143,7 @@ export function CardQuote({ locale }: { locale: Locale }) {
         setMaterial("");
         setRequestType("");
         setSample(false);
+        setSleeves(false);
         setDraft("");
         requestId.current = null;
         setStatus("sent");
@@ -257,14 +261,16 @@ export function CardQuote({ locale }: { locale: Locale }) {
           {!isTender && (
             <label>{copy.deadline}<input name="deadline" type="date" /></label>
           )}
-          {(hasCards || solution || sample) && (
+          {(hasCards || solution || sample || sleeves) && (
             <fieldset className={s.options}>
               <legend>{copy.optionsLabel}</legend>
-              {cardOptions.filter((option) => isPlatformOption(option) ? Boolean(solution) : option === "samples" ? hasCards || sample : hasCards).map((option) => (
+              {cardOptions.filter((option) => isPlatformOption(option) ? Boolean(solution) : option === "samples" ? hasCards || sample : isSleeve(option) ? hasCards || sleeves : hasCards).map((option) => (
                 <label key={option}>
                   {option === "samples"
                     ? <input type="checkbox" name="options" value={option} checked={sample} onChange={(event) => setSample(event.target.checked)} />
-                    : <input type="checkbox" name="options" value={option} />}
+                    : isSleeve(option) && sleeves
+                      ? <input type="checkbox" name="options" value={option} defaultChecked />
+                      : <input type="checkbox" name="options" value={option} />}
                   {copy.options[option]}
                 </label>
               ))}

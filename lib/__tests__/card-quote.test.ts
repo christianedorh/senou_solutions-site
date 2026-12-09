@@ -148,7 +148,7 @@ describe("card quote delivery", () => {
       material: "",
       customMaterial: "",
       quantity: "150",
-      options: ["accessories", "samples", "training"],
+      options: ["shieldSleeve", "presentationBox", "samples", "training"],
       managementSolution: "custom",
       ...({ requestType: "tender", tenderReference: "AOON 041", tenderDeadline: "2027-01-15", specs: "Puce sécurisée, métal gravé", deployment: "onPremise" } as object),
     });
@@ -159,6 +159,7 @@ describe("card quote delivery", () => {
     expect(text).toContain("Modèles : Collection Dirigeants, Collection Équipes");
     expect(text).toContain("Spécifications : Puce sécurisée, métal gravé");
     expect(text).toContain("Déploiement : Sur les serveurs du client");
+    expect(text).toContain("Étui anti-lecture RFID/NFC, Coffret de présentation");
     expect(text).toContain("Échantillon demandé");
   });
 

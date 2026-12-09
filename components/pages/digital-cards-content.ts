@@ -10,6 +10,7 @@ export const digitalCardsContent = {
     jump: [
       ["Pour vous", "#gamme"],
       ["Pour votre organisation", "#organisation"],
+      ["Étuis", "#etuis"],
       ["Plateforme", "#plateforme-gestion"],
       ["Appels d’offres", "#appels-offres"],
       ["FAQ", "#faq-cartes"],
@@ -34,9 +35,9 @@ export const digitalCardsContent = {
     profile: "Mon profil digital",
     qrAlt: "QR code de démonstration vers senousolutions.com",
     cards: [
-      { name: "Basique", description: "Une carte blanche au graphisme épuré, pour les rencontres du quotidien.", price: "15 000 F CFA", detail: "PVC · NFC et QR code · Design SENOU Solutions.", action: "Choisir la Basique" },
-      { name: "Premium", description: "Une composition bleu nuit aux lignes cyan, signée SENOU Solutions.", price: "25 000 F CFA", detail: "PVC · NFC et QR code · Design bleu nuit.", action: "Choisir la Premium" },
-      { name: "VIP personnalisable", description: "Votre identité, votre matière et une création conçue avec vous.", price: "À partir de 39 900 F CFA", detail: "Métal gravé au laser, bois ou matière de votre choix, étudiée selon votre projet.", action: "Choisir ma matière" },
+      { name: "Basique", description: "Une carte blanche au graphisme épuré, pour les rencontres du quotidien.", price: "15 000 F CFA", detail: "PVC · NFC et QR code · Design SENOU Solutions · Étui en option.", action: "Choisir la Basique" },
+      { name: "Premium", description: "Une composition bleu nuit aux lignes cyan, signée SENOU Solutions.", price: "25 000 F CFA", detail: "PVC · NFC et QR code · Design bleu nuit · Étui en option.", action: "Choisir la Premium" },
+      { name: "VIP personnalisable", description: "Votre identité, votre matière et une création conçue avec vous.", price: "À partir de 39 900 F CFA", detail: "Métal gravé au laser, bois ou matière de votre choix · Étui et coffret en option.", action: "Choisir ma matière" },
     ],
     organisation: {
       label: "Pour votre organisation",
@@ -68,6 +69,17 @@ export const digitalCardsContent = {
         ["Accessoires", "Étui individuel, étui anti-lecture RFID/NFC, coffret de présentation."],
         ["Compatibilité", "Android et iOS récents, sans application à installer."],
       ],
+    },
+    accessories: {
+      title: "Étuis et coffret",
+      intro: "Chaque carte peut être livrée avec sa protection. Indiquez vos choix dans la demande de devis.",
+      items: [
+        ["Étui de protection", "Un étui individuel qui protège la carte des rayures et de l’usure au quotidien."],
+        ["Étui anti-lecture RFID/NFC", "Un étui blindé qui empêche toute lecture de la puce tant que la carte est rangée."],
+        ["Coffret de présentation", "Un coffret soigné pour remettre la carte à un dirigeant ou à un invité de marque."],
+      ],
+      note: "Disponibles pour toutes les cartes, à l’unité ou en série, sur devis.",
+      action: "Ajouter des étuis à mon devis",
     },
     platform: {
       label: "Plateforme de gestion",
@@ -145,6 +157,7 @@ export const digitalCardsContent = {
     jump: [
       ["For you", "#gamme"],
       ["For your organisation", "#organisation"],
+      ["Sleeves", "#etuis"],
       ["Platform", "#plateforme-gestion"],
       ["Tenders", "#appels-offres"],
       ["FAQ", "#faq-cartes"],
@@ -169,9 +182,9 @@ export const digitalCardsContent = {
     profile: "My digital profile",
     qrAlt: "Demo QR code for senousolutions.com",
     cards: [
-      { name: "Basic", description: "A clean white card for everyday introductions.", price: "15,000 CFA francs", detail: "PVC · NFC and QR code · SENOU Solutions design.", action: "Choose Basic" },
-      { name: "Premium", description: "A midnight-blue design with cyan lines by SENOU Solutions.", price: "25,000 CFA francs", detail: "PVC · NFC and QR code · Midnight-blue design.", action: "Choose Premium" },
-      { name: "Custom VIP", description: "A card designed with you, in your own style and choice of material.", price: "From 39,900 CFA francs", detail: "Laser-engraved metal, wood or a material we assess for your project.", action: "Choose a material" },
+      { name: "Basic", description: "A clean white card for everyday introductions.", price: "15,000 CFA francs", detail: "PVC · NFC and QR code · SENOU Solutions design · Sleeve optional.", action: "Choose Basic" },
+      { name: "Premium", description: "A midnight-blue design with cyan lines by SENOU Solutions.", price: "25,000 CFA francs", detail: "PVC · NFC and QR code · Midnight-blue design · Sleeve optional.", action: "Choose Premium" },
+      { name: "Custom VIP", description: "A card designed with you, in your own style and choice of material.", price: "From 39,900 CFA francs", detail: "Laser-engraved metal, wood or a material of your choice · Sleeve and box optional.", action: "Choose a material" },
     ],
     organisation: {
       label: "For your organisation",
@@ -203,6 +216,17 @@ export const digitalCardsContent = {
         ["Accessories", "Individual sleeve, RFID/NFC blocking sleeve, presentation box."],
         ["Compatibility", "Recent Android and iOS phones, no app to install."],
       ],
+    },
+    accessories: {
+      title: "Sleeves and presentation box",
+      intro: "Every card can come with its own protection. Add your choices to your quote request.",
+      items: [
+        ["Protective sleeve", "An individual sleeve that keeps the card free of scratches and everyday wear."],
+        ["RFID/NFC blocking sleeve", "A shielded sleeve that stops the chip from being read while the card is put away."],
+        ["Presentation box", "A refined box to hand the card to an executive or a distinguished guest."],
+      ],
+      note: "Available for every card, individually or in bulk, on request.",
+      action: "Add sleeves to my quote",
     },
     platform: {
       label: "Management platform",
