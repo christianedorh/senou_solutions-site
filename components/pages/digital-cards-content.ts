@@ -106,7 +106,7 @@ export const digitalCardsContent = {
     deployment: {
       title: "Trois façons de déployer la plateforme",
       options: [
-        { name: "Hébergée par SENOU", text: "Prête rapidement, sans infrastructure de votre côté.", badge: "" },
+        { name: "Hébergée par SENOU SOLUTION", text: "Prête rapidement, sans infrastructure de votre côté.", badge: "" },
         { name: "Sur vos serveurs", text: "Installée sur votre infrastructure, sans dépendance à une plateforme externe.", badge: "20 à 30 jours" },
         { name: "Sur mesure", text: "Rôles, processus et intégrations définis avec vos équipes.", badge: "" },
       ],
@@ -263,7 +263,7 @@ export const digitalCardsContent = {
     deployment: {
       title: "Three ways to deploy the platform",
       options: [
-        { name: "Hosted by SENOU", text: "Ready quickly, with no infrastructure on your side.", badge: "" },
+        { name: "Hosted by SENOU SOLUTION", text: "Ready quickly, with no infrastructure on your side.", badge: "" },
         { name: "On your servers", text: "Installed on your infrastructure, with no dependency on an external platform.", badge: "20 to 30 days" },
         { name: "Custom-built", text: "Roles, workflows and integrations defined with your teams.", badge: "" },
       ],

@@ -8,7 +8,7 @@ const materials = { aluminium: "Aluminium", titanium: "Titane", wood: "Bois", ot
 const solutions = { senou: "Plateforme propriétaire SENOU", custom: "Plateforme sur mesure" };
 const options = { branding: "Logo et charte graphique", profiles: "Profils individuels", qr: "QR code personnalisé", sleeve: "Étui transparent", leatherSleeve: "Porte-carte en cuir", shieldSleeve: "Étui anti-lecture RFID/NFC", flapSleeve: "Étui à rabat aimanté", presentationBox: "Coffret de présentation", samples: "Échantillon demandé", training: "Formation des administrateurs", maintenance: "Maintenance sur demande" };
 const requestLabels = { personal: "Particulier", organisation: "Organisation", tender: "Appel d’offres" };
-const deploymentLabels = { hosted: "Hébergée par SENOU", onPremise: "Sur les serveurs du client", undecided: "À définir" };
+const deploymentLabels = { hosted: "Hébergée par SENOU SOLUTION", onPremise: "Sur les serveurs du client", undecided: "À définir" };
 const isoDate = /^\d{4}-\d{2}-\d{2}$/;
 
 function failure(error: string, status: number) {

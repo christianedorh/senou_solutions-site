@@ -23,12 +23,29 @@ Le site est alors disponible sur http://localhost:3000 (FR) et http://localhost:
 
 ## Mettre en production
 
+La production `senousolutions.com` est hébergée sur N0C (PlanetHoster). Apache sert l’export statique et un service Node.js reçoit les formulaires de contact et de devis.
+
+### Déployer sur N0C
+
+1. Vérifiez que la révision à publier figure sur `main`, puis lancez `npm test` et `npx --no-install tsc --noEmit`.
+2. Dans une copie de préparation de cette révision, générez le module Node du formulaire depuis la racine du projet.
+
+   ```bash
+   ./node_modules/.bin/esbuild app/api/card-quotes/route.ts --bundle \
+     --platform=node --target=node20 --format=cjs --outfile=bundle/quote.cjs
+   node --check bundle/quote.cjs
+   ```
+
+3. Dans cette copie, placez `app/api/card-quotes/route.ts` hors de `app/` et excluez `lib/__tests__` de la compilation TypeScript. Dans `next.config.ts`, remplacez `redirects()` par `output: "export"`. Compilez avec `SITE_LIVE=1`, `NEXT_PUBLIC_FORM_ENDPOINT=/senou-forms` et la clé publique `NEXT_PUBLIC_TURNSTILE_SITE_KEY` du widget de production. Le résultat se trouve dans `out/`.
+4. Sur N0C, sauvegardez les fichiers qui seront remplacés. Publiez d’abord `out/_next/static/` dans `public_html/_next/static/` et conservez les anciens fichiers versionnés. Installez `bundle/quote.cjs` dans `senou-card-quotes/` et relancez le service Passenger en actualisant `senou-card-quotes/tmp/restart.txt`. Publiez le reste de `out/` dans `public_html/` en préservant le `.htaccess` de production et le répertoire `senou-forms/`.
+5. Vérifiez `/cartes-digitales`, `/en/digital-cards`, les options d’étuis et de coffrets du devis, la redirection de `/cartes-digitales.html` et le rejet d’un jeton Turnstile invalide sur `/senou-forms`.
+
+### Déployer une version Node.js
+
 ```bash
 npm run build
 npm start
 ```
-
-Le site se déploie tel quel sur Vercel (hôte recommandé pour Next.js) ou sur tout serveur Node.js.
 
 ### Déployer sur Vercel
 
@@ -56,7 +73,7 @@ Si l’envoi automatique est indisponible, le formulaire propose de préparer un
 
 #### Messagerie locale sur N0C
 
-Dans l’environnement privé de l’application Next.js sur N0C, utilisez `QUOTE_EMAIL_TRANSPORT=sendmail` et `QUOTE_EMAIL_FROM=contact@senousolutions.com`. L’application utilise alors le service de messagerie du serveur. Renseignez aussi la clé secrète Turnstile et les hôtes autorisés. La clé publique Turnstile doit être disponible à la compilation. Pour conserver l’animation de fêtes, compilez avec `NEXT_PUBLIC_HOLIDAY_EDITION=1`.
+Le service Node.js de N0C utilise `sendmail`. Renseignez `QUOTE_EMAIL_FROM=contact@senousolutions.com`, `TURNSTILE_SECRET_KEY` et `TURNSTILE_ALLOWED_HOSTNAMES` dans le fichier privé `~/.config/senou-site.env` sur le serveur. La clé publique Turnstile doit être disponible à la compilation. Pour conserver l’animation de fêtes, compilez avec `NEXT_PUBLIC_HOLIDAY_EDITION=1`.
 
 ## Où modifier quoi
 
@@ -64,6 +81,7 @@ Dans l’environnement privé de l’application Next.js sur N0C, utilisez `QUOT
 |---|---|
 | Textes de l'accueil (hero, services, réalisations, FAQ, pied de page…) | `content/fr.ts` et `content/en.ts` |
 | Textes des pages intérieures, libellés d'interface, pages légales | `content/pages.fr.ts` et `content/pages.en.ts` |
+| Cartes digitales, modèles d’étuis et de coffrets, libellés du devis | `components/pages/digital-cards-content.ts` et `components/pages/card-quote-content.ts` |
 | Routes FR ↔ EN, hreflang | `content/i18n.ts` |
 | Couleurs, rayons, ombres, thème clair / sombre | `app/globals.css` (tokens issus de `senou-pack/brand/tokens.css`) |
 | Logos | `public/brand/` (clair, sombre, icône) ; favicon `app/icon.svg` |
