@@ -866,6 +866,391 @@
   margin-top: 20px;
 }
 
+/* Étuis et coffrets : maquettes */
+.sleeves {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 24px;
+}
+
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.boxesTitle {
+  margin: 32px 0 16px;
+  font-size: 1.2rem;
+}
+
+.sleeveCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--white);
+}
+
+.sleeveCard h3 {
+  font-size: 1.1rem;
+  line-height: 1.25;
+}
+
+.sleeveCard p {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.sleeveStage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 180px;
+  border-radius: 14px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.finish {
+  margin-top: auto;
+  color: var(--blue) !important;
+  font-size: 0.75rem !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.swatches li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.mockCard {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 150px;
+  height: 95px;
+  padding: 11px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.mockCard small {
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.mockCard b {
+  font-size: 10px;
+}
+
+.mockWhite {
+  border: 1px solid #dce6f2;
+  background: #ffffff;
+  color: #0b1220;
+}
+
+.mockWhite small {
+  color: #6b7a90;
+}
+
+.mockNavy {
+  background: linear-gradient(115deg, #06122b, #123779);
+  color: #ffffff;
+}
+
+.mockNavy small {
+  color: #a8c4e8;
+}
+
+.mockClear {
+  position: relative;
+  width: 162px;
+  height: 107px;
+}
+
+.mockClear .mockCard {
+  left: 6px;
+  top: 6px;
+}
+
+.clearShell {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+  box-shadow: 0 14px 26px -16px rgba(10, 27, 61, 0.55);
+}
+
+.notchTop {
+  position: absolute;
+  left: 63px;
+  top: -18px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--paper-2);
+}
+
+.mockPocket {
+  position: relative;
+  width: 162px;
+  height: 128px;
+}
+
+.mockPocket .mockCard {
+  left: 6px;
+  top: 0;
+}
+
+.pocket {
+  position: absolute;
+  inset: 44px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-radius: 10px;
+  box-shadow: 0 14px 26px -14px rgba(10, 27, 61, 0.65);
+}
+
+.pocket em {
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.leather::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 7px;
+}
+
+.leather em {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.metal em {
+  color: rgba(255, 255, 255, 0.55);
+  mix-blend-mode: difference;
+}
+
+.metal small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #36475d;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.notchPocket {
+  position: absolute;
+  left: 63px;
+  top: 0;
+  width: 36px;
+  height: 18px;
+  border-radius: 0 0 18px 18px;
+  background: #ffffff;
+}
+
+.mockFlap {
+  position: relative;
+  width: 162px;
+  height: 106px;
+  border-radius: 10px;
+  box-shadow: 0 14px 26px -14px rgba(10, 27, 61, 0.65);
+}
+
+.flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 46px;
+  border-radius: 10px 10px 24px 24px;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 8px -4px rgba(0, 0, 0, 0.45);
+}
+
+.magnet {
+  position: absolute;
+  left: 73px;
+  top: 37px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #c9a24a;
+}
+
+.mockFlap em {
+  position: absolute;
+  inset: auto 0 18px;
+  text-align: center;
+  color: #c9a24a;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.mockLid {
+  display: flex;
+  gap: 12px;
+}
+
+.lid,
+.base {
+  position: relative;
+  width: 130px;
+  height: 140px;
+  border-radius: 10px;
+  box-shadow: 0 16px 28px -18px rgba(10, 27, 61, 0.7);
+}
+
+.lid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #0a1b3d;
+}
+
+.lid em {
+  color: #ffffff;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.lid span {
+  width: 32px;
+  height: 2px;
+  background: #f2b441;
+}
+
+.base {
+  background: #1b2944;
+  box-shadow: inset 0 0 0 8px #0e1830, 0 16px 28px -18px rgba(10, 27, 61, 0.7);
+}
+
+.base .mockCard {
+  left: 14px;
+  top: 30px;
+  width: 102px;
+  height: 64px;
+  padding: 8px;
+}
+
+.base .mockCard small {
+  font-size: 5px;
+}
+
+.base .mockCard b {
+  font-size: 7px;
+}
+
+.mockDrawer {
+  position: relative;
+  width: 260px;
+  height: 140px;
+}
+
+.drawer {
+  position: absolute;
+  right: 0;
+  top: 18px;
+  width: 160px;
+  height: 104px;
+  border-radius: 8px;
+  background: #f3efe8;
+  box-shadow: 0 12px 22px -16px rgba(10, 27, 61, 0.6);
+}
+
+.drawer .mockCard {
+  right: 12px;
+  top: 18px;
+  width: 104px;
+  height: 66px;
+  padding: 8px;
+}
+
+.drawer .mockCard small {
+  font-size: 5px;
+}
+
+.drawer .mockCard b {
+  font-size: 7px;
+}
+
+.drawerShell {
+  position: absolute;
+  left: 0;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 140px;
+  height: 124px;
+  border-radius: 10px;
+  background: #1c1d22;
+  box-shadow: 0 16px 28px -18px rgba(10, 27, 61, 0.8);
+}
+
+.drawerShell em {
+  color: #c9a24a;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+@media (max-width: 1024px) {
+  .sleeves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .sleeves,
+  .boxes {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Références */
 .references {
   display: flex;
