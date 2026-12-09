@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sendLocalQuote } from "@/lib/quote-mail";
 import { POST } from "@/app/api/card-quotes/route";
+
+vi.mock("@/lib/quote-mail", () => ({ sendLocalQuote: vi.fn() }));
 
 const payload = {
   name: "Ada",
@@ -16,7 +19,7 @@ const payload = {
   requestId: "adc6922c-7955-4a55-938b-6427254d9313",
 };
 
-function send(overrides: Partial<typeof payload> = {}) {
+function send(overrides: Partial<typeof payload> & { kind?: string; subject?: string; message?: string } = {}) {
   return POST(new Request("https://example.com/api/card-quotes", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -29,6 +32,8 @@ describe("card quote delivery", () => {
 
   beforeEach(() => {
     upstream.mockReset();
+    vi.mocked(sendLocalQuote).mockReset();
+    vi.stubEnv("QUOTE_EMAIL_TRANSPORT", "resend");
     vi.stubGlobal("fetch", upstream);
     vi.stubEnv("TURNSTILE_SECRET_KEY", "test-secret");
     vi.stubEnv("TURNSTILE_ALLOWED_HOSTNAMES", "example.com");
@@ -65,6 +70,41 @@ describe("card quote delivery", () => {
     vi.stubEnv("RESEND_API_KEY", "");
     expect((await send()).status).toBe(503);
     expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("sends through the host mailer only after verification when Resend is absent", async () => {
+    vi.stubEnv("QUOTE_EMAIL_TRANSPORT", "sendmail");
+    vi.stubEnv("QUOTE_EMAIL_FROM", "contact@senousolutions.com");
+    vi.stubEnv("RESEND_API_KEY", "");
+    upstream
+      .mockResolvedValueOnce(Response.json({ success: false }))
+      .mockResolvedValueOnce(Response.json({ success: true, action: "card_quote", hostname: "example.com" }));
+    vi.mocked(sendLocalQuote).mockResolvedValueOnce(true);
+
+    expect((await send()).status).toBe(403);
+    expect(sendLocalQuote).not.toHaveBeenCalled();
+    expect((await send()).status).toBe(200);
+    expect(upstream).toHaveBeenCalledTimes(2);
+    expect(sendLocalQuote).toHaveBeenCalledWith(
+      "contact@senousolutions.com",
+      payload.email,
+      expect.stringContaining("Demande de devis"),
+      expect.stringContaining("Matière : Bambou"),
+    );
+  });
+
+  it("requires the Contact CAPTCHA action before routing a message", async () => {
+    const contact = { kind: "contact", subject: "Nouveau projet", message: "Message de test du formulaire." };
+    upstream
+      .mockResolvedValueOnce(Response.json({ success: true, action: "card_quote", hostname: "example.com" }))
+      .mockResolvedValueOnce(Response.json({ success: true, action: "contact_form", hostname: "example.com" }))
+      .mockResolvedValueOnce(Response.json({ id: "contact-test" }));
+    expect((await send(contact)).status).toBe(403);
+    expect((await send(contact)).status).toBe(200);
+    expect(JSON.parse(String(upstream.mock.calls[2][1]?.body))).toMatchObject({
+      subject: expect.stringContaining("Contact"),
+      text: expect.stringContaining(contact.message),
+    });
   });
 
   it("accepts management-only quotes without a card quantity", async () => {

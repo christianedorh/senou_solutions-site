@@ -43,6 +43,7 @@ export const en = {
       { key: "consultation", title: "Consultation", text: "An expert view on your digital projects: review of what exists, recommendations and support for your teams." }, // À VALIDER : texte
       { key: "marketing", title: "Digital marketing", text: "Social media, search optimisation, online campaigns: we make your business visible to the right people." }, // À VALIDER : texte
       { key: "representation", title: "Business representation", text: "We represent your products and services to your prospects and partners, to help grow your business." }, // À VALIDER : texte et zones couvertes
+      { key: "digitalCards", title: "Digital cards", text: "NFC business cards and a card management platform for teams." },
     ],
   },
   capabilities: {

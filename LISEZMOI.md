@@ -54,6 +54,10 @@ Le formulaire utilise la route serveur `POST /api/card-quotes` et requiert un h�
 
 Si l’envoi automatique est indisponible, le formulaire propose de préparer un e-mail avec les informations saisies. Le visiteur l’envoie depuis sa messagerie. Le serveur refuse l’envoi sans configuration complète et ne transmet aucun message tant que Cloudflare n’a pas validé le jeton, l’action et le nom d’hôte.
 
+#### Messagerie locale sur N0C
+
+Dans l’environnement privé de l’application Next.js sur N0C, utilisez `QUOTE_EMAIL_TRANSPORT=sendmail` et `QUOTE_EMAIL_FROM=contact@senousolutions.com`. L’application utilise alors le service de messagerie du serveur. Renseignez aussi la clé secrète Turnstile et les hôtes autorisés. La clé publique Turnstile doit être disponible à la compilation. Pour conserver l’animation de fêtes, compilez avec `NEXT_PUBLIC_HOLIDAY_EDITION=1`.
+
 ## Où modifier quoi
 
 | Besoin | Fichier |

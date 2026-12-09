@@ -7,6 +7,7 @@
   --navy: #0a1b3d;      /* ex --palm */
   --navy-2: #06122b;    /* ex --palm-2 */
   --blue: #1f6fe0;      /* bleu du logo */
+  --required-mark: #b32341;
   --cyan: #1fb5f0;      /* cyan du logo */
   --gold: #f2b441;      /* accent unique, à utiliser avec parcimonie */
   --mist: #cfe3fb;      /* ex --sky */
@@ -39,6 +40,7 @@
   --ink: #e9eef7;
   --ink-2: #a8b5cb;
   --heading: #eaf0fa;
+  --required-mark: #ff9bb1;
   --mist: #1a3263;
   --navy: #0d2149;
   --navy-2: #050d1f;

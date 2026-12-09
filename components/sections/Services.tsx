@@ -4,6 +4,7 @@ import {
   Browser,
   DeviceMobile,
   CreditCard,
+  ContactlessPayment,
   Compass,
   ChatsCircle,
   Megaphone,
@@ -21,6 +22,7 @@ const ICONS: Record<string, PhosphorIcon> = {
   web: Browser,
   mobile: DeviceMobile,
   paiement: CreditCard,
+  digitalCards: ContactlessPayment,
   conseil: Compass,
   consultation: ChatsCircle,
   marketing: Megaphone,
@@ -58,7 +60,7 @@ export function Services() {
             const Icon = ICONS[it.key] ?? Browser;
             return (
               <motion.li key={it.key} {...reveal(i)}>
-                <a href={r("contact")} className={s.card} onPointerMove={spotlight}>
+                <a href={r(it.key === "digitalCards" ? "digitalCards" : "contact")} className={s.card} onPointerMove={spotlight}>
                   <span className={s.top}>
                     <span className={s.icon} aria-hidden>
                       <Icon size={26} weight="duotone" />

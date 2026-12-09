@@ -1,0 +1,75 @@
+.trigger {
+  min-height: 44px;
+  padding: 0;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dialog {
+  width: min(720px, calc(100% - 24px));
+  max-height: min(85dvh, 720px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.dialog::backdrop {
+  background: rgb(5 13 31 / 65%);
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px clamp(14px, 4vw, 28px);
+  border-bottom: 1px solid var(--line-strong);
+  background: var(--paper);
+}
+
+.header h2 {
+  font-size: clamp(1rem, 4vw, 1.35rem);
+  color: var(--heading);
+}
+
+.close {
+  min-height: 44px;
+  padding: 0 12px;
+  background: var(--paper-2);
+  border-radius: var(--r-pill);
+  font-weight: 600;
+}
+
+.content {
+  padding: 16px clamp(14px, 4vw, 28px) 28px;
+  overflow-wrap: anywhere;
+}
+
+.content h3 {
+  color: var(--heading);
+  margin-top: 20px;
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+
+.content p + p {
+  margin-top: 8px;
+}
+
+.content ul {
+  margin-top: 6px;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+
+.content a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

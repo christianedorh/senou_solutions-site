@@ -90,6 +90,16 @@ export const pagesFr = {
         ],
       },
       {
+        key: "cartes-digitales",
+        title: "Cartes digitales",
+        items: [
+          { q: "Comment fonctionne une carte digitale NFC ?", a: "Approchez la carte d’un téléphone compatible NFC. En ouvrant la notification, votre interlocuteur accède à votre profil, à vos coordonnées et aux liens que vous avez choisis de partager." },
+          { q: "Quels modèles proposez-vous ?", a: "La Basique et la Premium sont en PVC avec une puce NFC. La VIP est personnalisable avec votre identité visuelle et une matière à choisir selon votre projet, comme l’aluminium, le titane ou le bois." },
+          { q: "Peut-on commander plusieurs modèles pour une équipe ?", a: "Oui. Dans la page Cartes digitales, ouvrez le formulaire de devis, sélectionnez les modèles souhaités et indiquez le nombre total de cartes." },
+          { q: "Comment centraliser la gestion des cartes d’une entreprise ?", a: "Nous proposons sur devis une plateforme SENOU adaptable ou une application sur mesure pour attribuer les cartes, mettre à jour les profils et gérer les accès. La plateforme peut être commandée seule, avec une maintenance sur demande." },
+        ],
+      },
+      {
         key: "projet",
         title: "Déroulé d'un projet",
         items: [
@@ -153,15 +163,17 @@ export const pagesFr = {
       subjects: ["Nouveau projet", "Plateforme web", "Application mobile", "Intégration de paiement", "Conseil digital", "Support", "Autre"],
       message: "Votre message",
       submit: "Envoyer le message",
-      hint: "En envoyant ce formulaire, votre messagerie s'ouvre avec le message prêt à partir.",
+      hint: "La vérification anti-spam se fait à l’envoi.",
       errors: { name: "Indiquez votre nom.", email: "Indiquez un e-mail valide.", message: "Écrivez votre message (10 caractères minimum)." },
-      success: "Votre messagerie s'est ouverte avec votre message. Si ce n'est pas le cas, écrivez-nous directement à contact@senousolutions.com.",
+      success: "Votre message a été envoyé.",
+      sending: "Envoi en cours…",
+      unavailable: "L’envoi a échoué. Réessayez ou écrivez-nous à",
       mailSubject: "Message de",
       to: "contact@senousolutions.com",
     },
     details: [
       { key: "email", title: "E-mail", text: "contact@senousolutions.com", href: "mailto:contact@senousolutions.com" },
-      { key: "phone", title: "Téléphone", text: "+228 90 95 99 53 · +33 7 45 33 29 53", href: "tel:+22890959953" },
+      { key: "phone", title: "Téléphone" },
       { key: "whatsapp", title: "WhatsApp", text: "+228 90 95 99 53", href: "https://wa.me/22890959953" }, // À VALIDER : WhatsApp actif sur ce numéro ?
       { key: "address", title: "Adresse", text: "Nyekonakpoe, Lomé, Togo" },
     ],
@@ -264,7 +276,7 @@ export const pagesFr = {
         title: "2. Données que nous recevons",
         paragraphs: ["Le Site ne comporte pas d'espace client. Nous recevons uniquement les données que vous choisissez de nous transmettre :"],
         bullets: [
-          "par le formulaire de contact, qui prépare un e-mail dans votre messagerie : nom, entreprise, adresse e-mail, sujet et message ;",
+          "par le formulaire de contact du site : nom, entreprise, adresse e-mail, sujet et message ;",
           "par le formulaire de devis Cartes digitales, vous nous transmettez vos coordonnées ainsi que vos choix de modèle, de quantité et de personnalisation.",
           "par e-mail, téléphone ou WhatsApp : vos coordonnées et le contenu de vos échanges ;",
           "des données techniques de connexion (adresse IP, navigateur, pages consultées), enregistrées par notre hébergeur pour assurer le fonctionnement et la sécurité du Site.",

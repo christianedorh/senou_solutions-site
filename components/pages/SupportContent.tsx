@@ -54,7 +54,7 @@ export function SupportContent({ faq }: { faq: FaqData }) {
             </h2>
             <p className={s.urgentText}>{supportPage.urgent.text}</p>
           </div>
-          <Button href={r("contact")}>{supportPage.urgent.cta}</Button>
+          <Button href={r("contact")} variant="light">{supportPage.urgent.cta}</Button>
         </section>
       </Reveal>
 

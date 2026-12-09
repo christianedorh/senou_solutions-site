@@ -63,12 +63,12 @@
   gap: 20px;
   align-items: center;
   padding: 32px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--navy);
+  color: #f5f8fc;
   border-radius: var(--r-lg);
 }
 .urgentText {
-  color: rgba(245, 248, 252, 0.75);
+  color: inherit;
   margin-top: 8px;
   max-width: 56ch;
 }

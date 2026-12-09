@@ -88,6 +88,16 @@ export const pagesEn = {
         ],
       },
       {
+        key: "cartes-digitales",
+        title: "Digital cards",
+        items: [
+          { q: "How does an NFC digital card work?", a: "Hold the card near an NFC-compatible phone. Opening the notification takes the recipient to your profile, contact details and the links you have chosen to share." },
+          { q: "Which card models are available?", a: "Basic and Premium are PVC cards with an NFC chip. Custom VIP can be tailored to your brand and made with a material suited to your project, such as aluminium, titanium or wood." },
+          { q: "Can we order several card models for one team?", a: "Yes. Open the quote form on the Digital cards page, select the models you want and enter the total number of cards." },
+          { q: "How can our company manage its cards centrally?", a: "We offer a configurable SENOU platform or a custom-built app on request, so you can assign cards, update profiles and manage access. You can request the platform on its own, with optional maintenance." },
+        ],
+      },
+      {
         key: "projet",
         title: "How a project runs",
         items: [
@@ -151,15 +161,17 @@ export const pagesEn = {
       subjects: ["New project", "Web platform", "Mobile app", "Payment integration", "Digital consulting", "Support", "Other"],
       message: "Your message",
       submit: "Send message",
-      hint: "Sending this form opens your email app with the message ready to go.",
+      hint: "Spam verification runs when you submit.",
       errors: { name: "Please enter your name.", email: "Please enter a valid email.", message: "Please write your message (10 characters minimum)." },
-      success: "Your email app has opened with your message. If it hasn't, write to us directly at contact@senousolutions.com.",
+      success: "Your message has been sent.",
+      sending: "Sending…",
+      unavailable: "Your message could not be sent. Try again or email",
       mailSubject: "Message from",
       to: "contact@senousolutions.com",
     },
     details: [
       { key: "email", title: "Email", text: "contact@senousolutions.com", href: "mailto:contact@senousolutions.com" },
-      { key: "phone", title: "Phone", text: "+228 90 95 99 53 · +33 7 45 33 29 53", href: "tel:+22890959953" },
+      { key: "phone", title: "Phone" },
       { key: "whatsapp", title: "WhatsApp", text: "+228 90 95 99 53", href: "https://wa.me/22890959953" }, // À VALIDER : WhatsApp actif sur ce numéro ?
       { key: "address", title: "Address", text: "Nyekonakpoe, Lomé, Togo" },
     ],
@@ -262,7 +274,7 @@ export const pagesEn = {
         title: "2. Data we receive",
         paragraphs: ["The Site has no client area. We only receive the data you choose to send us:"],
         bullets: [
-          "through the contact form, which prepares an email in your email app: name, company, email address, subject and message;",
+          "through the website contact form: name, company, email address, subject and message;",
           "through the Digital Cards quote form, you provide your contact details, card model, quantity and customisation choices.",
           "by email, phone or WhatsApp: your contact details and the content of our exchanges;",
           "technical connection data (IP address, browser, pages viewed), logged by our hosting provider to run and secure the Site.",

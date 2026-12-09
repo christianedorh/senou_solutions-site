@@ -44,6 +44,7 @@ export const fr = {
       { key: "consultation", title: "Consultation", text: "Un regard expert sur vos projets digitaux : audit de l'existant, recommandations et accompagnement de vos équipes." }, // À VALIDER : texte
       { key: "marketing", title: "Marketing digital", text: "Réseaux sociaux, référencement, campagnes en ligne : nous rendons votre activité visible auprès des bonnes personnes." }, // À VALIDER : texte
       { key: "representation", title: "Représentation commerciale", text: "Nous représentons vos produits et services auprès de vos prospects et partenaires, pour développer votre activité." }, // À VALIDER : texte et zones couvertes
+      { key: "digitalCards", title: "Cartes digitales", text: "Cartes de visite NFC et plateforme de gestion pour les équipes." },
     ],
   },
   capabilities: {

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { NextResponse } from "next/server";
-import { cardMaterials, cardModels, cardOptions, isChoice, managementSolutions, quoteAction, quoteEmail } from "@/lib/card-quote";
+import { sendLocalQuote } from "@/lib/quote-mail";
+import { cardMaterials, cardModels, cardOptions, contactAction, isChoice, managementSolutions, quoteAction, quoteEmail } from "@/lib/card-quote";
 
 const maxBodyBytes = 20_000;
 const models = { basic: "Basique", premium: "Premium", vip: "VIP" };
@@ -9,7 +9,7 @@ const solutions = { senou: "Plateforme propriétaire SENOU", custom: "Plateforme
 const options = { branding: "Logo et charte graphique", profiles: "Profils individuels", qr: "QR code personnalisé", maintenance: "Maintenance sur demande" };
 
 function failure(error: string, status: number) {
-  return NextResponse.json({ error }, { status });
+  return Response.json({ error }, { status });
 }
 
 async function readPayload(request: Request) {
@@ -48,6 +48,9 @@ export async function POST(request: Request) {
   if (!data) return failure("invalid", 400);
 
   const field = (name: string) => typeof data[name] === "string" ? data[name].trim() : "";
+  const contact = data.kind === "contact";
+  const contactSubject = field("subject");
+  const message = field("message");
   const name = field("name");
   const company = field("company");
   const email = field("email");
@@ -71,7 +74,15 @@ export async function POST(request: Request) {
 
   if (!name || name.length > 120 || company.length > 160 || email.length > 254
     || !/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/.test(email)
-    || phone.length > 40 || details.length > 2000
+    || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)) {
+    return failure("invalid", 400);
+  }
+
+  if (contact && (!contactSubject || contactSubject.length > 120 || message.length < 10 || message.length > 4000)) {
+    return failure("invalid", 400);
+  }
+  if (!contact && (
+    phone.length > 40 || details.length > 2000
     || !selectedModels || selectedModels.length > cardModels.length
     || !selectedModels.every((model) => isChoice(cardModels, model))
     || (!selectedModels.length && !solution && !legacyManagement && !needsAdvice)
@@ -79,34 +90,44 @@ export async function POST(request: Request) {
     || (preferredSolution && !solution)
     || !selectedOptions || selectedOptions.length > cardOptions.length
     || !selectedOptions.every((option) => isChoice(cardOptions, option))
-    || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)) {
+  )) {
     return failure("invalid", 400);
   }
-
-  const vipMaterial = selectedModels.includes("vip") && isChoice(cardMaterials, material) ? material : null;
+  const vipMaterial = selectedModels?.includes("vip") && isChoice(cardMaterials, material) ? material : null;
   if (vipMaterial === "other" && (!customMaterial || customMaterial.length > 120)) {
     return failure("invalid", 400);
   }
   if (!token || token.length > 2048) return failure("captcha", 403);
 
-  const { TURNSTILE_SECRET_KEY, TURNSTILE_ALLOWED_HOSTNAMES, RESEND_API_KEY, QUOTE_EMAIL_FROM } = process.env;
+  const { TURNSTILE_SECRET_KEY, TURNSTILE_ALLOWED_HOSTNAMES, RESEND_API_KEY, QUOTE_EMAIL_FROM, QUOTE_EMAIL_TRANSPORT } = process.env;
+  const localMail = QUOTE_EMAIL_TRANSPORT === "sendmail";
   const hostnames = TURNSTILE_ALLOWED_HOSTNAMES?.split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
-  if (!TURNSTILE_SECRET_KEY || !hostnames?.length || !RESEND_API_KEY || !QUOTE_EMAIL_FROM) {
+  if (!TURNSTILE_SECRET_KEY || !hostnames?.length || (!localMail && !RESEND_API_KEY) || !QUOTE_EMAIL_FROM
+    || (localMail && !/^[a-z0-9][a-z0-9._+\-]*@senousolutions\.com$/i.test(QUOTE_EMAIL_FROM))) {
     return failure("unavailable", 503);
   }
 
   const language = data.locale === "en" ? "EN" : "FR";
-  const text = [
+  const contactText = [
+    `Langue : ${language}`,
+    `Nom : ${name}`,
+    `Entreprise : ${company || "—"}`,
+    `E-mail : ${email}`,
+    `Sujet : ${contactSubject}`,
+    "",
+    message,
+  ].join("\n");
+  const text = contact ? contactText : [
     `Langue : ${language}`,
     `Nom : ${name}`,
     `Entreprise : ${company || "—"}`,
     `E-mail : ${email}`,
     `Téléphone : ${phone || "—"}`,
-    selectedModels.length > 0 && `Modèles : ${cardModels.filter((model) => selectedModels.includes(model)).map((model) => models[model]).join(", ")}`,
+    Boolean(selectedModels?.length) && `Modèles : ${cardModels.filter((model) => selectedModels?.includes(model)).map((model) => models[model]).join(", ")}`,
     needsAdvice && "Modèles : À conseiller",
-    (selectedModels.length > 0 || needsAdvice) && `Quantité totale : ${quantity}`,
+    (Boolean(selectedModels?.length) || needsAdvice) && `Quantité totale : ${quantity}`,
     vipMaterial && `Matière : ${vipMaterial === "other" ? customMaterial : materials[vipMaterial]}`,
-    `Options : ${cardOptions.filter((option) => selectedOptions.includes(option)).map((option) => options[option]).join(", ") || "—"}`,
+    `Options : ${cardOptions.filter((option) => selectedOptions?.includes(option)).map((option) => options[option]).join(", ") || "—"}`,
     (solution || legacyManagement) && `Plateforme de gestion : ${solution ? solutions[solution] : "À définir"}`,
     details && `Projet :\n${details}`,
   ].filter(Boolean).join("\n");
@@ -120,9 +141,18 @@ export async function POST(request: Request) {
     });
     if (!verification.ok) return failure("unavailable", 503);
     const result = await verification.json();
-    if (result.success !== true || result.action !== quoteAction
+    if (result.success !== true || result.action !== (contact ? contactAction : quoteAction)
       || typeof result.hostname !== "string" || !hostnames.includes(result.hostname.toLowerCase())) {
       return failure("captcha", 403);
+    }
+
+    const subject = contact ? `Message du site – Contact (${language})` : `Demande de devis – Cartes digitales (${language})`;
+    if (localMail) {
+      if (!await sendLocalQuote(QUOTE_EMAIL_FROM, email, subject, text)) {
+        console.error("Card quote delivery via sendmail failed");
+        return failure("unavailable", 503);
+      }
+      return Response.json({ ok: true });
     }
 
     const delivery = await fetch("https://api.resend.com/emails", {
@@ -136,7 +166,7 @@ export async function POST(request: Request) {
         from: QUOTE_EMAIL_FROM,
         to: [quoteEmail],
         reply_to: email,
-        subject: `Demande de devis – Cartes digitales (${language})`,
+        subject,
         text,
       }),
       signal: AbortSignal.timeout(8000),
@@ -145,7 +175,7 @@ export async function POST(request: Request) {
       console.error("Card quote delivery failed", delivery.status);
       return failure("unavailable", 503);
     }
-    return NextResponse.json({ ok: true });
+    return Response.json({ ok: true });
   } catch {
     return failure("unavailable", 503);
   }

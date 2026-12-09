@@ -23,6 +23,9 @@
   font-weight: 600;
   font-size: 14px;
 }
+.requiredMark {
+  color: var(--required-mark);
+}
 .field input,
 .field select,
 .field textarea {
@@ -73,7 +76,7 @@
   padding: 14px 16px;
   border-radius: 14px;
   background: var(--cyan);
-  color: var(--heading);
+  color: var(--navy);
   font-weight: 500;
 }
 .aside {
@@ -106,6 +109,47 @@
   margin-bottom: 6px;
 }
 .detailTitle {
+  font-weight: 600;
+}
+.phoneList {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.phoneLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 10px 12px;
+  background: var(--white);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+}
+.phoneIdentity {
+  display: grid;
+  gap: 1px;
+}
+.phoneArrow {
+  color: var(--ink-2);
+}
+.phoneLink:hover,
+.phoneLink:focus-visible {
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+.phoneCountry {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.phoneNumber {
+  color: var(--heading);
+  font-size: clamp(14px, 3.4vw, 18px);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 .detailText {

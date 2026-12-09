@@ -1,66 +1,23 @@
 "use client";
 
 import Script from "next/script";
+import { CheckCircle } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { route, type Locale } from "@/content/i18n";
+import type { Locale } from "@/content/i18n";
+import { PrivacyDialog } from "./PrivacyDialog";
 import { cardMaterials, cardModels, cardOptions, isChoice, managementSolutions, quoteAction, quoteEmail } from "@/lib/card-quote";
+import { verifyVisitor } from "@/lib/turnstile-client";
 import { cardQuoteContent } from "./card-quote-content";
 import s from "./DigitalCardsRoute.module.css";
 
 const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 type Model = (typeof cardModels)[number];
 type Solution = (typeof managementSolutions)[number];
-type Status = "idle" | "sending" | "sent" | "selection" | "invalid" | "captcha" | "unavailable";
+type Status = "idle" | "verifying" | "sending" | "sent" | "selection" | "invalid" | "captcha" | "unavailable";
 
 function RequiredMark() {
   return <span className={s.requiredMark} aria-hidden="true"> *</span>;
 }
-type Turnstile = {
-  render: (container: HTMLElement, options: {
-    sitekey: string;
-    action: string;
-    language: Locale;
-    execution: "execute";
-    "response-field": false;
-    callback: (token: string) => void;
-    "error-callback": () => void;
-    "expired-callback": () => void;
-    "timeout-callback": () => void;
-  }) => string;
-  execute: (widget: string) => void;
-  remove: (widget: string) => void;
-};
-
-function verifyVisitor(turnstile: Turnstile, container: HTMLElement, key: string, locale: Locale) {
-  return new Promise<string>((resolve, reject) => {
-    let widget: string | undefined;
-    const finish = (token?: string) => {
-      window.clearTimeout(timeout);
-      if (widget !== undefined) turnstile.remove(widget);
-      if (token) resolve(token);
-      else reject(new Error("Turnstile verification failed"));
-    };
-    const timeout = window.setTimeout(finish, 20_000);
-
-    try {
-      widget = turnstile.render(container, {
-        sitekey: key,
-        action: quoteAction,
-        language: locale,
-        execution: "execute",
-        "response-field": false,
-        callback: finish,
-        "error-callback": () => finish(),
-        "expired-callback": () => finish(),
-        "timeout-callback": () => finish(),
-      });
-      turnstile.execute(widget);
-    } catch {
-      finish();
-    }
-  });
-}
-
 export function CardQuote({ locale }: { locale: Locale }) {
   const copy = cardQuoteContent[locale];
   const [models, setModels] = useState<Model[]>([]);
@@ -81,6 +38,7 @@ export function CardQuote({ locale }: { locale: Locale }) {
     else if (window.location.hash === "#materiaux") setModels(["vip"]);
   }, []);
 
+  const pending = status === "verifying" || status === "sending";
   const hasCards = models.length > 0;
   const hasVip = models.includes("vip");
   const manualOnly = !sitekey || scriptFailed;
@@ -122,24 +80,26 @@ export function CardQuote({ locale }: { locale: Locale }) {
       return;
     }
 
-    const turnstile = (window as Window & { turnstile?: Turnstile }).turnstile;
-    if (!sitekey || !container.current || !turnstile) {
+    if (!sitekey || !container.current) {
       setStatus("captcha");
+      prepareEmail(values);
       return;
     }
 
     inFlight.current = true;
-    setStatus("sending");
+    setStatus("verifying");
 
     try {
-      const token = await verifyVisitor(turnstile, container.current, sitekey, locale).catch(() => null);
+      const token = await verifyVisitor(container.current, sitekey, locale, quoteAction).catch(() => null);
       if (!token) {
         setStatus("captcha");
+        prepareEmail(values);
         return;
       }
 
+      setStatus("sending");
       requestId.current ??= crypto.randomUUID();
-      const response = await fetch("/api/card-quotes", {
+      const response = await fetch(process.env.NEXT_PUBLIC_FORM_ENDPOINT || "/api/card-quotes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -163,7 +123,7 @@ export function CardQuote({ locale }: { locale: Locale }) {
         setStatus("sent");
       } else {
         setStatus(result.error === "invalid" || result.error === "captcha" ? result.error : "unavailable");
-        if (result.error !== "invalid" && result.error !== "captcha") prepareEmail(values);
+        if (result.error !== "invalid") prepareEmail(values);
       }
     } catch {
       setStatus("unavailable");
@@ -196,7 +156,7 @@ export function CardQuote({ locale }: { locale: Locale }) {
       }}>
         <noscript><p>{copy.noscript} <a href={mailSubject}>{quoteEmail}</a></p></noscript>
         <p className={s.required}>{copy.required}</p>
-        <fieldset className={s.fields} disabled={status === "sending"} aria-label={copy.title}>
+        <fieldset className={s.fields} disabled={pending} aria-label={copy.title}>
           <label><span>{copy.name}<RequiredMark /></span><input name="name" autoComplete="name" maxLength={120} required /></label>
           <label>{copy.company}<input name="company" autoComplete="organization" maxLength={160} /></label>
           <label><span>{copy.email}<RequiredMark /></span><input name="email" type="email" autoComplete="email" maxLength={254} required /></label>
@@ -256,18 +216,19 @@ export function CardQuote({ locale }: { locale: Locale }) {
         </fieldset>
         <div ref={container} />
         <div className={s.formActions}>
-          <button className={s.submit} type="submit" disabled={status === "sending"}>
-            {status === "sending" ? copy.sending : manualOnly ? copy.prepare : copy.send}
+          <button className={s.submit} type="submit" disabled={pending}>
+            {pending ? copy[status] : manualOnly ? copy.prepare : copy.send}
           </button>
-          {status === "captcha" && !manualOnly && (
+          {!draft && !pending && !manualOnly && (
             <button className={s.secondaryAction} type="submit" value="email">{copy.prepare}</button>
           )}
-          <a href={route("privacy", locale)}>{copy.privacy}</a>
+          <PrivacyDialog locale={locale} />
         </div>
         <div className={s.formStatus} role="status">
           {manualOnly && <p>{copy.manual}</p>}
           {status === "selection" ? <p id="quote-selection-error">{copy.selection}</p>
-            : status !== "idle" && status !== "sending" && <p>{copy[status]}</p>}
+            : status === "sent" ? <p className={s.success}><CheckCircle size={20} weight="fill" aria-hidden="true" />{copy.sent}</p>
+            : status !== "idle" && <p>{copy[status]}</p>}
           {draft && <p>{copy.draftTitle}</p>}
         </div>
         {draft && (
